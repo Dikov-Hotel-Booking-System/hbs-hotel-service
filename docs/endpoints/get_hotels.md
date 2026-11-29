@@ -10,8 +10,6 @@
 getHotels
 ```
 
-[Спецификация OpenAPI](../openapi.yaml)
-
 ---
 
 ## 🔁 Последовательность вызовов
@@ -37,7 +35,7 @@ sequenceDiagram
 ## 🧠 Алгоритм
 
 1. Сервис берёт `page` и `size` из запроса или использует значения по умолчанию. Для SQL рассчитывает `limit = size` и `offset = page * size`.
-2. Репозиторий [выбирает страницу отелей](../../src/main/resources/queries/get_hotels/get_hotels.sql).
+2. Репозиторий выбирает страницу отелей.
 
    ```sql
    select id,  -- not null
@@ -50,7 +48,7 @@ sequenceDiagram
    ```
 
 3. Маппер преобразует строки в элементы ответа.
-4. Репозиторий [подсчитывает отели](../../src/main/resources/queries/get_hotels/count_hotels.sql) в той же транзакции.
+4. Репозиторий подсчитывает отели в той же транзакции.
 
    ```sql
    select count(*) -- not null
