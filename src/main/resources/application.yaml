@@ -3,6 +3,14 @@ spring:
     import: optional:file:./config/application.yaml
   application:
     name: hbs-hotel-service
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/hbs_hotel
+    username: postgres
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: file:./config/jwt-public.pem
   liquibase:
     change-log: classpath:liquibase/changelog-master.yaml
 

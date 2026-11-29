@@ -1,36 +1,10 @@
-# 🗄️ Database
+# 🗄️ База данных
 
-> `hbs_hotel`. База хранит отели, номера и удержания номеров на даты. Liquibase применяет миграции при запуске сервиса.
+> `hbs_hotel`. База хранит отели, номера и удержания номеров на даты.
 
 ## 🧩 Диаграмма базы данных
 
-```mermaid
-erDiagram
-    hotels ||--o{ rooms : "отель"
-    rooms ||--o{ room_reservations : "номер"
-
-    hotels {
-        bigint id PK
-        varchar name
-        varchar address
-    }
-
-    rooms {
-        bigint id PK
-        bigint hotel_id FK
-        varchar number
-        boolean available
-        integer times_booked
-    }
-
-    room_reservations {
-        bigint booking_id PK
-        bigint room_id FK
-        date start_date
-        date end_date
-        boolean released
-    }
-```
+![Схема базы данных hbs_hotel](../imgs/db_diagram.png)
 
 `room_reservations.booking_id` содержит идентификатор брони в базе Booking Service.
 

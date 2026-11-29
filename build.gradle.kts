@@ -74,6 +74,19 @@ tasks.named("forkedSpringBootRun") {
 	dependsOn(generateOpenApiPublicKey)
 }
 
+val localJwtPublicKey = layout.projectDirectory.file("config/jwt-public.pem")
+
+tasks.register("generateLocalJwtPublicKey") {
+	dependsOn(generateOpenApiPublicKey)
+	inputs.file(openApiPublicKey)
+	outputs.file(localJwtPublicKey)
+	onlyIf { !localJwtPublicKey.asFile.exists() }
+
+	doLast {
+		openApiPublicKey.get().asFile.copyTo(localJwtPublicKey.asFile)
+	}
+}
+
 openApi {
 	apiDocsUrl.set("http://127.0.0.1:$openApiPort/v3/api-docs.yaml")
 	outputDir.set(layout.projectDirectory.dir("docs").asFile)

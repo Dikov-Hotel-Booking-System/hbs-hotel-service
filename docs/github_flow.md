@@ -27,13 +27,13 @@
 2. Внести изменения, проверить их и отправить коммит в свою ветку.
 
    ```shell
-   .\gradlew.bat test bootJar
+   .\gradlew.bat test
    git add <изменённые_файлы>
    git commit -m "<описание_изменения>"
    git push -u origin <имя_ветки>
    ```
 
-3. Открыть PR в `master`. После успешного CI можно слить свой PR.
+3. Открыть PR в `master`.
 
 ---
 
@@ -42,11 +42,8 @@
 | Проверка | Что проверяется |
 |----------|-----------------|
 | `Branch policy` | PR открыт из `feature/*` или `fix/*` этого репозитория. |
-| `Unit tests and build` | Юнит-тесты без БД и сборка JAR. |
-| `Build Docker image` | Сборка образа из этого JAR. |
-
-Проверки обязательны для слияния. GitHub блокирует прямой и принудительный push
-в `master`, а также удаление ветки. CI собирает образ без публикации и деплоя.
+| `Unit tests and build` | Юнит-тесты и сборка приложения. |
+| `Build Docker image` | Сборка Docker-образа. |
 
 [Workflow CI](../.github/workflows/ci.yml) ·
 [Проверка PR](../.github/workflows/branch-policy.yml) ·
