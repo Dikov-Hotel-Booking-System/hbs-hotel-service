@@ -59,17 +59,6 @@
 
 Запрос передаёт заголовок `Authorization: Bearer <токен>`. Сервис проверяет подпись по открытому ключу, срок действия, `iss=hbs-booking-service` и `aud=hbs-api`. Для запроса требуется `role=USER`.
 
-Путь к открытому ключу RSA в формате PEM задаётся в локальном `config/application.yaml`.
-
-```yaml
-spring:
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          public-key-location: "file:<путь_к_открытому_ключу>"
-```
-
 ## 🔁 Последовательность вызовов
 
 ```mermaid
