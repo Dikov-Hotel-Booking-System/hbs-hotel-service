@@ -18,13 +18,14 @@ import java.util.List;
 import static java.util.Objects.requireNonNullElse;
 import static lombok.AccessLevel.PRIVATE;
 import static org.springframework.transaction.annotation.Isolation.REPEATABLE_READ;
-import static ru.mephi.hbs.hotel.model.api.request.GetHotelsApiRequest.DEFAULT_PAGE;
-import static ru.mephi.hbs.hotel.model.api.request.GetHotelsApiRequest.DEFAULT_SIZE;
 
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = PRIVATE, makeFinal = true)
 public class GetHotelsService {
+
+    private static final int DEFAULT_PAGE = 0;
+    private static final int DEFAULT_SIZE = 20;
 
     GetHotelsRepository getHotelsRepository;
 

@@ -2,98 +2,59 @@
 
 > Возвращает страницу отелей в порядке возрастания идентификатора.
 
-## ⚙️ Основные характеристики
+---
 
-| Характеристика | Значение |
-|----------------|----------|
-| URL | `/api/hotels` |
-| URL через API Gateway | `http://localhost:8080/api/hotels` |
-| Метод | `GET` |
-| Доступ | JWT с ролью `USER` |
-| Код успешного ответа | `200` |
+## 📘 OpenAPI
 
-## 📥 Параметры запроса
-
-| Параметр | Тип | Обязательность поля | По умолчанию | Допустимые значения |
-|----------|-----|---------------------|--------------|---------------------|
-| `page` | `number` | ❌ | `0` | Целое число от `0` |
-| `size` | `number` | ❌ | `20` | Целое число от `1` до `100` |
-
-## 📤 Успешный ответ
-
-| Поле JSON | Тип | Обязательность поля | Описание |
-|-----------|-----|---------------------|----------|
-| `page` | `number` | ✅ | Номер запрошенной страницы |
-| `size` | `number` | ✅ | Размер страницы |
-| `total_elements` | `number` | ✅ | Общее число отелей |
-| `total_pages` | `number` | ✅ | Общее число страниц |
-| `hotels` | `array` | ✅ | Отели на запрошенной странице |
-
-При пустой базе `total_pages` равно `0`. Если на запрошенной странице нет отелей, `hotels` содержит пустой массив.
-
-Поля элемента массива `hotels` описаны ниже.
-
-| Поле JSON | Тип | Обязательность поля | Описание |
-|-----------|-----|---------------------|----------|
-| `id` | `number` | ✅ | Идентификатор отеля |
-| `name` | `string` | ✅ | Название отеля |
-| `address` | `string` | ✅ | Адрес отеля |
-
-```json
-{
-  "page": 0,
-  "size": 20,
-  "total_elements": 1,
-  "total_pages": 1,
-  "hotels": [
-    {
-      "id": 1,
-      "name": "<название_отеля>",
-      "address": "<адрес_отеля>"
-    }
-  ]
-}
+```openapi
+getHotels
 ```
 
-## 🔒 Проверка доступа
+[Спецификация OpenAPI](../openapi.yaml)
 
-Запрос передаёт заголовок `Authorization: Bearer <токен>`. Сервис проверяет подпись по открытому ключу, срок действия, `iss=hbs-booking-service` и `aud=hbs-api`. Для запроса требуется `role=USER`.
+---
 
 ## 🔁 Последовательность вызовов
 
 ```mermaid
 sequenceDiagram
     actor User as Пользователь
-    participant Gateway as API Gateway
     participant API as HotelController
     participant Service as GetHotelsService
-    participant Repository as GetHotelsRepository
     participant DB as PostgreSQL
-    participant Mapper as ToApiMapper
-    User ->> Gateway: GET /api/hotels?page=0&size=20
-    Gateway ->> API: GET /api/hotels?page=0&size=20
-    API ->> Service: getHotels(GetHotelsApiRequest)
-    Service ->> Repository: getHotels(GetHotelsSqlRequest)
-    Repository ->> DB: Запрос страницы отелей
-    DB -->> Repository: Строки таблицы hotels
-    Repository -->> Service: Список GetHotelsSqlResponse
-    loop Для каждой записи
-        Service ->> Mapper: toApi(row)
-        Mapper -->> Service: HotelItemApiResponse
-    end
-    Service ->> Repository: countHotels()
-    Repository ->> DB: Подсчёт отелей
-    DB -->> Repository: Общее число отелей
-    Repository -->> Service: Число отелей
-    Service -->> API: GetHotelsApiResponse
-    API -->> Gateway: 200 OK
-    Gateway -->> User: 200 OK
+    User ->> API: GET /api/hotels
+    API ->> Service: getHotels(params)
+    Service ->> DB: Получить страницу отелей
+    DB -->> Service: Строки страницы
+    Service ->> DB: Подсчитать отели
+    DB -->> Service: Общее число отелей
+    Service -->> API: Страница и данные пагинации
+    API -->> User: 200 OK
 ```
+
+---
 
 ## 🧠 Алгоритм
 
-1. Сервис определяет `page` и `size`, затем вычисляет смещение `page * size`.
-2. Репозиторий читает страницу в порядке `id`. [Запрос страницы](../../src/main/resources/queries/get_hotels/get_hotels.sql)
-3. Маппер преобразует каждую строку в `HotelItemApiResponse`.
-4. Репозиторий считает общее число отелей в той же транзакции. Сервис вычисляет общее число страниц. [Подсчёт отелей](../../src/main/resources/queries/get_hotels/count_hotels.sql)
-5. Контроллер возвращает страницу отелей со статусом `200`.
+1. Сервис берёт `page` и `size` из запроса или использует значения по умолчанию. Для SQL рассчитывает `limit = size` и `offset = page * size`.
+2. Репозиторий [выбирает страницу отелей](../../src/main/resources/queries/get_hotels/get_hotels.sql).
+
+   ```sql
+   select id,  -- not null
+       name,   -- not null
+       address -- not null
+   from hotels
+   order by id
+   limit :limit
+   offset :offset
+   ```
+
+3. Маппер преобразует строки в элементы ответа.
+4. Репозиторий [подсчитывает отели](../../src/main/resources/queries/get_hotels/count_hotels.sql) в той же транзакции.
+
+   ```sql
+   select count(*) -- not null
+   from hotels
+   ```
+
+5. Сервис вычисляет число страниц, округляя результат деления общего числа отелей на `size` вверх. Контроллер возвращает страницу и данные пагинации со статусом `200`.
