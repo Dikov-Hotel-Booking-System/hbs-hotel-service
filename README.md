@@ -6,14 +6,12 @@
 
 ## 📌 Описание
 
-Сервис хранит данные об отелях и номерах. `GET /api/hotels` возвращает страницу отелей.
+Сервис хранит данные об отелях и номерах.
 
 ---
 
 ## 📘 Документация по процессам
 
-- ### [Endpoints](docs/endpoints/index.md)
-- ### [OpenAPI](docs/openapi.yaml)
 - ### [GitHub Flow](docs/github_flow.md)
 - ### [База данных](docs/database/index.md)
 
@@ -35,20 +33,25 @@
 
 ## 🚀 Локальный запуск
 
-1. Установить JDK 21, запустить PostgreSQL на порту `5432`, создать базу `hbs_hotel` и запустить [Eureka](https://github.com/Dikov-Hotel-Booking-System/hbs-eureka-server).
-2. Создать `config/application.yaml` в корне проекта и подставить пароль из таблицы.
+1. Установить JDK 21, запустить PostgreSQL и создать базу для отелей. Запустить [Eureka](https://github.com/Dikov-Hotel-Booking-System/hbs-eureka-server).
+2. Создать `config/application.yaml` в корне проекта и подставить свои параметры подключения.
 
    | Параметр | Где взять |
    |----------|-----------|
-   | `<db_password>` | Пароль пользователя `postgres` |
+   | `<db_url>` | JDBC-адрес базы PostgreSQL, например `jdbc:postgresql://localhost:5432/hbs_hotel` |
+   | `<db_username>` | Имя пользователя PostgreSQL с доступом к базе |
+   | `<db_password>` | Пароль этого пользователя PostgreSQL |
 
    ```yaml
    spring:
      datasource:
+       url: "<db_url>"
+       username: "<db_username>"
        password: "<db_password>"
    ```
 
-3. Выполнить команду из корня проекта.
+3. Для проверки выданных JWT сохранить публичный ключ сервиса, который подписывает токены, в `config/jwt-public.pem`. Если файла ещё нет, команда запуска создаст локальный публичный ключ RSA.
+4. Для запуска сервиса выполнить команду в PowerShell из корня `hbs-hotel-service`.
 
    ```powershell
    .\gradlew.bat generateLocalJwtPublicKey bootRun
@@ -57,6 +60,8 @@
 ---
 
 ## 📄 Генерация OpenAPI
+
+После настройки PostgreSQL выполнить команду в PowerShell из корня `hbs-hotel-service`, чтобы обновить `docs/openapi.yaml`.
 
 ```powershell
 .\gradlew.bat generateOpenApiDocs
@@ -74,6 +79,8 @@
 ---
 
 ## 🧪 Тестирование сервиса
+
+Чтобы запустить юнит-тесты, выполнить команду в PowerShell из корня `hbs-hotel-service`.
 
 ```powershell
 .\gradlew.bat test
