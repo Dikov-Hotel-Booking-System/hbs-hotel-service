@@ -12,6 +12,7 @@
 
 ## 📘 Документация по процессам
 
+- ### [Endpoints](docs/endpoints/index.md)
 - ### [GitHub Flow](docs/github_flow.md)
 - ### [База данных](docs/database/index.md)
 
