@@ -1,4 +1,4 @@
-package ru.mephi.hbs.hotel.mapper;
+package ru.mephi.hbs.hotel.annotation;
 
 import org.springframework.stereotype.Component;
 

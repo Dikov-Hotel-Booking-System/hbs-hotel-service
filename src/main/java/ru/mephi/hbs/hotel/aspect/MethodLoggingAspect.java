@@ -2,6 +2,7 @@ package ru.mephi.hbs.hotel.aspect;
 
 import jakarta.annotation.Nonnull;
 import org.aspectj.lang.ProceedingJoinPoint;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 
 import java.util.concurrent.TimeUnit;
@@ -12,7 +13,7 @@ public interface MethodLoggingAspect {
 
     static Object logMethod(
             @Nonnull ProceedingJoinPoint joinPoint,
-            Logger logger,
+            @NonNull Logger logger,
             String layer
     ) throws Throwable {
         String className = joinPoint.getSignature().getDeclaringType().getSimpleName();
