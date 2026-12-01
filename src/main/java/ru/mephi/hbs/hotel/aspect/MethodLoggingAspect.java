@@ -1,82 +1,36 @@
 package ru.mephi.hbs.hotel.aspect;
 
 import jakarta.annotation.Nonnull;
-import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
-import org.aspectj.lang.annotation.Around;
-import org.aspectj.lang.annotation.Aspect;
-import org.aspectj.lang.annotation.Pointcut;
-import org.springframework.stereotype.Component;
+import org.slf4j.Logger;
 
-@Slf4j
-@Aspect
-@Component
-public class MethodLoggingAspect {
+import java.util.concurrent.TimeUnit;
 
-    @Pointcut("within(ru.mephi.hbs.hotel.controller..*)")
-    public void controllerLayer() {}
+public interface MethodLoggingAspect {
 
-    @Pointcut("within(ru.mephi.hbs.hotel.service..*)")
-    public void serviceLayer() {}
+    Object log(@Nonnull ProceedingJoinPoint joinPoint) throws Throwable;
 
-    @Pointcut("within(ru.mephi.hbs.hotel.repository..*)")
-    public void repositoryLayer() {}
-
-    @Around("controllerLayer()")
-    public Object logControllerMethod(ProceedingJoinPoint joinPoint) throws Throwable {
-        return logMethod(joinPoint, "КОНТРОЛЛЕРА");
-    }
-
-    @Around("serviceLayer()")
-    public Object logServiceMethod(ProceedingJoinPoint joinPoint) throws Throwable {
-        return logMethod(joinPoint, "СЕРВИСА");
-    }
-
-    @Around("repositoryLayer()")
-    public Object logRepositoryMethod(ProceedingJoinPoint joinPoint) throws Throwable {
-        return logMethod(joinPoint, "РЕПОЗИТОРИЯ");
-    }
-
-    private Object logMethod(
+    static Object logMethod(
             @Nonnull ProceedingJoinPoint joinPoint,
+            Logger logger,
             String layer
     ) throws Throwable {
-        String className = joinPoint.getSignature()
-                .getDeclaringType()
-                .getSimpleName();
+        String className = joinPoint.getSignature().getDeclaringType().getSimpleName();
+        String methodName = joinPoint.getSignature().getName();
+        long startTime = System.nanoTime();
 
-        String methodName = joinPoint.getSignature()
-                .getName();
-
-        long startTime = System.currentTimeMillis();
-
-        log.info("НАЧАЛО РАБОТЫ МЕТОДА {}: {}.{}", layer, className, methodName);
+        logger.info("{} method started: {}.{}", layer, className, methodName);
 
         try {
             Object result = joinPoint.proceed();
 
-            long durationMs = System.currentTimeMillis() - startTime;
-            log.info(
-                    "МЕТОД {} УСПЕШНО ЗАВЕРШЁН: {}.{} ВРЕМЯ_ВЫПОЛНЕНИЯ_МС={}",
-                    layer,
-                    className,
-                    methodName,
-                    durationMs
-            );
+            long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
+            logger.info("{} method completed: {}.{} ({} ms)", layer, className, methodName, durationMs);
 
             return result;
         } catch (Throwable throwable) {
-            long durationMs = System.currentTimeMillis() - startTime;
-            log.error(
-                    "МЕТОД {} ЗАВЕРШИЛСЯ С ОШИБКОЙ: {}.{} ВРЕМЯ_ВЫПОЛНЕНИЯ_МС={} ОШИБКА={}",
-                    layer,
-                    className,
-                    methodName,
-                    durationMs,
-                    throwable.getMessage(),
-                    throwable
-            );
-
+            long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
+            logger.error("{} method failed: {}.{} ({} ms)", layer, className, methodName, durationMs, throwable);
             throw throwable;
         }
     }
