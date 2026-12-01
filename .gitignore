@@ -1,5 +1,6 @@
 HELP.md
 /config/
+/.agents/skills/
 .gradle
 build/
 !gradle/wrapper/gradle-wrapper.jar
