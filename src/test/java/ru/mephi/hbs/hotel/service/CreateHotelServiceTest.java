@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static ru.mephi.hbs.hotel.exception.ErrorType.HOTEL_ADDRESS_ALREADY_EXISTS;
+import static ru.mephi.hbs.hotel.exception.BusinessErrorType.HOTEL_ADDRESS_ALREADY_EXISTS;
 
 @ExtendWith(MockitoExtension.class)
 class CreateHotelServiceTest {

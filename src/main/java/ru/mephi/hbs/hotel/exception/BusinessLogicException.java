@@ -10,15 +10,15 @@ import static lombok.AccessLevel.PRIVATE;
 @FieldDefaults(level = PRIVATE, makeFinal = true)
 public class BusinessLogicException extends RuntimeException {
 
-    ErrorType errorType;
+    BusinessErrorType errorType;
 
-    private BusinessLogicException(@Nonnull ErrorType errorType) {
+    private BusinessLogicException(@Nonnull BusinessErrorType errorType) {
         super(errorType.getMessage());
         this.errorType = errorType;
     }
 
     @Nonnull
-    public static BusinessLogicException of(@Nonnull ErrorType errorType) {
+    public static BusinessLogicException of(@Nonnull BusinessErrorType errorType) {
         return new BusinessLogicException(errorType);
     }
 

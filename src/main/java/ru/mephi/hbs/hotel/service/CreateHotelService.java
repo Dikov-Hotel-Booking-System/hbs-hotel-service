@@ -15,7 +15,7 @@ import ru.mephi.hbs.hotel.model.sql.response.CreateHotelSqlResponse;
 import ru.mephi.hbs.hotel.repository.CreateHotelRepository;
 
 import static lombok.AccessLevel.PRIVATE;
-import static ru.mephi.hbs.hotel.exception.ErrorType.HOTEL_ADDRESS_ALREADY_EXISTS;
+import static ru.mephi.hbs.hotel.exception.BusinessErrorType.HOTEL_ADDRESS_ALREADY_EXISTS;
 
 @Service
 @RequiredArgsConstructor

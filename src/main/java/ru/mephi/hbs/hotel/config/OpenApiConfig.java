@@ -14,12 +14,12 @@ import io.swagger.v3.oas.models.servers.Server;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import ru.mephi.hbs.hotel.exception.ErrorType;
+import ru.mephi.hbs.hotel.exception.BusinessErrorType;
 import ru.mephi.hbs.hotel.model.api.response.ErrorApiResponse;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static ru.mephi.hbs.hotel.controller.HotelController.BASE;
-import static ru.mephi.hbs.hotel.exception.ErrorType.HOTEL_ADDRESS_ALREADY_EXISTS;
+import static ru.mephi.hbs.hotel.exception.BusinessErrorType.HOTEL_ADDRESS_ALREADY_EXISTS;
 
 @Configuration
 public class OpenApiConfig {
@@ -53,7 +53,7 @@ public class OpenApiConfig {
     @Bean
     OpenApiCustomizer createHotelBusinessResponses() {
         return openApi -> {
-            ErrorType errorType = HOTEL_ADDRESS_ALREADY_EXISTS;
+            BusinessErrorType errorType = HOTEL_ADDRESS_ALREADY_EXISTS;
             String schemaName = ErrorApiResponse.class.getSimpleName();
             ModelConverters.getInstance(true).read(ErrorApiResponse.class)
                     .forEach(openApi.getComponents()::addSchemas);

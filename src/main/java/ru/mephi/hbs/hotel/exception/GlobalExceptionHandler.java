@@ -15,8 +15,8 @@ import ru.mephi.hbs.hotel.model.api.response.ValidationErrorApiResponse;
 
 import java.util.List;
 
-import static ru.mephi.hbs.hotel.exception.ErrorType.INTERNAL_ERROR;
-import static ru.mephi.hbs.hotel.exception.ErrorType.VALIDATION_ERROR;
+import static ru.mephi.hbs.hotel.exception.SystemErrorType.INTERNAL_ERROR;
+import static ru.mephi.hbs.hotel.exception.SystemErrorType.VALIDATION_ERROR;
 
 @Slf4j
 @RestControllerAdvice
@@ -24,8 +24,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessLogicException.class)
     public ResponseEntity<ErrorApiResponse> handleBusinessLogicException(@Nonnull BusinessLogicException exception) {
-        ErrorType errorType = exception.getErrorType();
-        return buildErrorResponse(errorType, errorType.getMessage());
+        return buildErrorResponse(exception.getErrorType());
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -64,10 +63,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorApiResponse> handleException(@Nonnull Exception exception) {
         log.error("Неожиданная ошибка", exception);
 
-        return buildErrorResponse(
-                INTERNAL_ERROR,
-                INTERNAL_ERROR.getMessage()
-        );
+        return buildErrorResponse(INTERNAL_ERROR);
     }
 
     @Nonnull
@@ -94,14 +90,11 @@ public class GlobalExceptionHandler {
     }
 
     @Nonnull
-    private ResponseEntity<ErrorApiResponse> buildErrorResponse(
-            @Nonnull ErrorType errorType,
-            String message
-    ) {
+    private ResponseEntity<ErrorApiResponse> buildErrorResponse(@Nonnull ErrorType errorType) {
         return ResponseEntity.status(errorType.getStatus())
                 .body(ErrorApiResponse.builder()
                         .errorCode(errorType.getCode())
-                        .message(message)
+                        .message(errorType.getMessage())
                         .build()
                 );
     }
