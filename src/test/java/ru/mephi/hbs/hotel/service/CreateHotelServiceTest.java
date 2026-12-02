@@ -19,9 +19,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static ru.mephi.hbs.hotel.exception.ErrorType.HOTEL_ADDRESS_ALREADY_EXISTS;
 
@@ -73,29 +71,10 @@ class CreateHotelServiceTest {
         CreateHotelApiResponse response = createHotelService.createHotel(request);
 
         assertEquals(expected, response);
-        verify(createHotelRepository).existsByAddress(ADDRESS);
     }
 
     @Test
-    @DisplayName("Метод отклоняет создание отеля с существующим адресом")
-    void createHotel_shouldRejectExistingAddressBeforeInsert() {
-        CreateHotelApiRequest request = CreateHotelApiRequest.builder()
-                .name(NAME)
-                .address(ADDRESS)
-                .build();
-        when(createHotelRepository.existsByAddress(ADDRESS)).thenReturn(true);
-
-        BusinessLogicException exception = assertThrows(BusinessLogicException.class,
-                () -> createHotelService.createHotel(request));
-
-        assertEquals(HOTEL_ADDRESS_ALREADY_EXISTS, exception.getErrorType());
-        verify(createHotelRepository).existsByAddress(ADDRESS);
-        verifyNoMoreInteractions(createHotelRepository);
-        verifyNoInteractions(createHotelSqlMapper, createHotelApiMapper);
-    }
-
-    @Test
-    @DisplayName("Метод отклоняет создание отеля, если адрес уже занял другой запрос")
+    @DisplayName("Метод отклоняет создание отеля, если адрес уже занят")
     void createHotel_shouldRejectAddressConflictDuringInsert() {
         CreateHotelApiRequest request = CreateHotelApiRequest.builder()
                 .name(NAME)

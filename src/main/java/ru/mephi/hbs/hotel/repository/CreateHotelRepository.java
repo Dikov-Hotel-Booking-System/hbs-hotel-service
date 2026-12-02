@@ -8,8 +8,6 @@ import java.util.Optional;
 
 public interface CreateHotelRepository {
 
-    boolean existsByAddress(@Nonnull String address);
-
     Optional<CreateHotelSqlResponse> createHotel(@Nonnull CreateHotelSqlRequest request);
 
 }

@@ -13,7 +13,6 @@ import java.util.Optional;
 
 import static lombok.AccessLevel.PRIVATE;
 import static ru.mephi.hbs.hotel.enums.QueryPath.CREATE_HOTEL;
-import static ru.mephi.hbs.hotel.enums.QueryPath.EXISTS_HOTEL_BY_ADDRESS;
 
 @Repository
 @RequiredArgsConstructor
@@ -21,14 +20,6 @@ import static ru.mephi.hbs.hotel.enums.QueryPath.EXISTS_HOTEL_BY_ADDRESS;
 public class CreateHotelJdbcRepository implements CreateHotelRepository {
 
     JdbcClient jdbcClient;
-
-    @Override
-    public boolean existsByAddress(@Nonnull String address) {
-        return jdbcClient.sql(EXISTS_HOTEL_BY_ADDRESS.sql())
-                .param("address", address)
-                .query(Boolean.class)
-                .single();
-    }
 
     @Override
     public Optional<CreateHotelSqlResponse> createHotel(@Nonnull CreateHotelSqlRequest request) {

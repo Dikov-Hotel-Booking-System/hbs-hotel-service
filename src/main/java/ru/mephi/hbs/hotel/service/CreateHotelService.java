@@ -29,10 +29,6 @@ public class CreateHotelService {
 
     @Transactional
     public CreateHotelApiResponse createHotel(@Nonnull CreateHotelApiRequest request) {
-        if (createHotelRepository.existsByAddress(request.address())) {
-            throw BusinessLogicException.of(HOTEL_ADDRESS_ALREADY_EXISTS);
-        }
-
         CreateHotelSqlRequest sqlRequest = createHotelSqlMapper.toSql(request);
         CreateHotelSqlResponse hotel = createHotelRepository.createHotel(sqlRequest)
                 .orElseThrow(() -> BusinessLogicException.of(HOTEL_ADDRESS_ALREADY_EXISTS));
