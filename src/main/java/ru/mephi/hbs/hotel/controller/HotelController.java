@@ -37,8 +37,8 @@ public class HotelController {
         return ResponseEntity.ok(getHotelsService.getHotels(request));
     }
 
-    @PostMapping(CREATE_HOTEL)
     @Admin
+    @PostMapping(CREATE_HOTEL)
     @Operation(summary = "добавление отеля")
     public ResponseEntity<CreateHotelApiResponse> createHotel(@RequestBody @Valid CreateHotelApiRequest request) {
         return ResponseEntity.ok(createHotelService.createHotel(request));
