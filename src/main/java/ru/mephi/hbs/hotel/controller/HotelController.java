@@ -25,20 +25,19 @@ import static lombok.AccessLevel.PRIVATE;
 @FieldDefaults(level = PRIVATE, makeFinal = true)
 public class HotelController {
 
-    public static final String GET_HOTELS = "/api/hotels";
-    public static final String CREATE_HOTEL = "/api/hotels";
+    public static final String BASE = "/api/hotels";
 
     GetHotelsService getHotelsService;
     CreateHotelService createHotelService;
 
-    @GetMapping(GET_HOTELS)
+    @GetMapping(BASE)
     @Operation(summary = "получение страницы отелей")
     public ResponseEntity<GetHotelsApiResponse> getHotels(@ModelAttribute @Valid GetHotelsApiRequest request) {
         return ResponseEntity.ok(getHotelsService.getHotels(request));
     }
 
     @Admin
-    @PostMapping(CREATE_HOTEL)
+    @PostMapping(BASE)
     @Operation(summary = "добавление отеля")
     public ResponseEntity<CreateHotelApiResponse> createHotel(@RequestBody @Valid CreateHotelApiRequest request) {
         return ResponseEntity.ok(createHotelService.createHotel(request));

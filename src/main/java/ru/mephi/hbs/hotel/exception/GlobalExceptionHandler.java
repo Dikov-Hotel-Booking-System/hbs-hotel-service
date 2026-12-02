@@ -4,6 +4,7 @@ import jakarta.annotation.Nonnull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -20,6 +21,17 @@ import static ru.mephi.hbs.hotel.exception.ErrorType.VALIDATION_ERROR;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(BusinessLogicException.class)
+    public ResponseEntity<ErrorApiResponse> handleBusinessLogicException(@Nonnull BusinessLogicException exception) {
+        ErrorType errorType = exception.getErrorType();
+        return buildErrorResponse(errorType, errorType.getMessage());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public void handleAccessDeniedException(@Nonnull AccessDeniedException exception) {
+        throw exception;
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ValidationErrorApiResponse> handleMethodArgumentNotValidException(

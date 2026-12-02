@@ -54,6 +54,15 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CreateHotelApiResponse"
+        "409":
+          description: отель с таким адресом уже существует
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1001
+                message: отель с таким адресом уже существует
 components:
   schemas:
     CreateHotelApiRequest:
@@ -123,6 +132,17 @@ components:
       - address
       - id
       - name
+    ErrorApiResponse:
+      type: object
+      properties:
+        error_code:
+          type: integer
+          format: int32
+        message:
+          type: string
+      required:
+      - error_code
+      - message
   securitySchemes:
     bearerAuth:
       type: http
