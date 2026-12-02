@@ -12,7 +12,7 @@ import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
 @Getter
 @RequiredArgsConstructor
 @FieldDefaults(level = PRIVATE, makeFinal = true)
-public enum SystemErrorType implements ErrorType {
+public enum SystemErrorType {
 
     VALIDATION_ERROR(9001, BAD_REQUEST, "ошибка валидации запроса"),
     INTERNAL_ERROR(9999, INTERNAL_SERVER_ERROR, "внутренняя ошибка сервера"),

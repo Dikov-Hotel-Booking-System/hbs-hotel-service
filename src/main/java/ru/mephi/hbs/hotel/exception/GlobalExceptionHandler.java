@@ -2,6 +2,7 @@ package ru.mephi.hbs.hotel.exception;
 
 import jakarta.annotation.Nonnull;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -24,7 +25,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessLogicException.class)
     public ResponseEntity<ErrorApiResponse> handleBusinessLogicException(@Nonnull BusinessLogicException exception) {
-        return buildErrorResponse(exception.getErrorType());
+        BusinessErrorType errorType = exception.getErrorType();
+        return buildErrorResponse(errorType.getStatus(), errorType.getCode(), errorType.getMessage());
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -63,7 +65,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorApiResponse> handleException(@Nonnull Exception exception) {
         log.error("Неожиданная ошибка", exception);
 
-        return buildErrorResponse(INTERNAL_ERROR);
+        return buildErrorResponse(INTERNAL_ERROR.getStatus(), INTERNAL_ERROR.getCode(), INTERNAL_ERROR.getMessage());
     }
 
     @Nonnull
@@ -90,11 +92,15 @@ public class GlobalExceptionHandler {
     }
 
     @Nonnull
-    private ResponseEntity<ErrorApiResponse> buildErrorResponse(@Nonnull ErrorType errorType) {
-        return ResponseEntity.status(errorType.getStatus())
+    private static ResponseEntity<ErrorApiResponse> buildErrorResponse(
+            @Nonnull HttpStatus status,
+            int code,
+            @Nonnull String message
+    ) {
+        return ResponseEntity.status(status)
                 .body(ErrorApiResponse.builder()
-                        .errorCode(errorType.getCode())
-                        .message(errorType.getMessage())
+                        .errorCode(code)
+                        .message(message)
                         .build()
                 );
     }
