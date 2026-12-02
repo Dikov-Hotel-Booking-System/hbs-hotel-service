@@ -32,8 +32,7 @@ import static ru.mephi.hbs.hotel.config.OpenApiConfig.SWAGGER_UI_HTML;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS_ALL;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS_YAML;
-import static ru.mephi.hbs.hotel.controller.HotelController.CREATE_HOTEL;
-import static ru.mephi.hbs.hotel.controller.HotelController.GET_HOTELS;
+import static ru.mephi.hbs.hotel.controller.HotelController.BASE;
 
 @Configuration
 public class SecurityConfig {
@@ -51,7 +50,7 @@ public class SecurityConfig {
                         .sessionCreationPolicy(STATELESS)
                 )
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
-                        PathPatternRequestMatcher.withDefaults().matcher(POST, CREATE_HOTEL)
+                        PathPatternRequestMatcher.withDefaults().matcher(POST, BASE)
                 ))
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(ERROR)
@@ -67,12 +66,12 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(
                                 GET,
-                                GET_HOTELS
+                                BASE
                         )
                         .hasRole("USER")
                         .requestMatchers(
                                 POST,
-                                CREATE_HOTEL
+                                BASE
                         )
                         .hasRole("ADMIN")
                         .anyRequest().denyAll()
