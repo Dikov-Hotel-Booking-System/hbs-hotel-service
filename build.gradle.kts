@@ -51,6 +51,10 @@ tasks.withType<Test> {
 	useJUnitPlatform()
 }
 
+tasks.processResources {
+	from("docs/openapi-business-errors.properties")
+}
+
 val openApiPort = 18082
 val openApiConfig = layout.projectDirectory.file("config/application.yaml").asFile.toURI()
 val openApiPublicKey = layout.buildDirectory.file("openapi/jwt-public-key.pem")

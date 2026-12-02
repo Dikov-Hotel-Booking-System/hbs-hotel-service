@@ -34,6 +34,7 @@ import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS_ALL;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS_YAML;
 import static ru.mephi.hbs.hotel.controller.HotelController.BASE;
+import static ru.mephi.hbs.hotel.controller.RoomController.CREATE_ROOM;
 
 @Configuration
 @EnableMethodSecurity
@@ -52,7 +53,8 @@ public class SecurityConfig {
                         .sessionCreationPolicy(STATELESS)
                 )
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
-                        PathPatternRequestMatcher.withDefaults().matcher(POST, BASE)
+                        PathPatternRequestMatcher.withDefaults().matcher(POST, BASE),
+                        PathPatternRequestMatcher.withDefaults().matcher(POST, CREATE_ROOM)
                 ))
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(ERROR)
@@ -68,7 +70,11 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(GET, BASE)
                         .hasRole("USER")
-                        .requestMatchers(POST, BASE)
+                        .requestMatchers(
+                                POST,
+                                BASE,
+                                CREATE_ROOM
+                        )
                         .authenticated()
                         .anyRequest().denyAll()
                 )
