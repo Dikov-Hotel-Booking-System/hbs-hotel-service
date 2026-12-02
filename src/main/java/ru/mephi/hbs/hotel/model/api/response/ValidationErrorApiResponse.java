@@ -10,8 +10,10 @@ public record ValidationErrorApiResponse(
 
         @JsonProperty(value = "error_code", required = true)
         Integer errorCode,
+
         @JsonProperty(value = "message", required = true)
         String message,
+
         @JsonProperty(value = "field_errors", required = true)
         List<FieldErrorItemApiResponse> fieldErrors
 
@@ -19,10 +21,13 @@ public record ValidationErrorApiResponse(
 
     @Builder
     public record FieldErrorItemApiResponse(
+
             @JsonProperty(value = "field", required = true)
             String field,
+
             @JsonProperty(value = "message", required = true)
             String message
+
     ) {}
 
 }
