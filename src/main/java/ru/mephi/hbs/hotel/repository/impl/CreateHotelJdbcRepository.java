@@ -1,0 +1,36 @@
+package ru.mephi.hbs.hotel.repository.impl;
+
+import jakarta.annotation.Nonnull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+import ru.mephi.hbs.hotel.model.sql.request.CreateHotelSqlRequest;
+import ru.mephi.hbs.hotel.model.sql.response.CreateHotelSqlResponse;
+import ru.mephi.hbs.hotel.repository.CreateHotelRepository;
+
+import static lombok.AccessLevel.PRIVATE;
+import static ru.mephi.hbs.hotel.enums.QueryPath.CREATE_HOTEL;
+
+@Repository
+@RequiredArgsConstructor
+@FieldDefaults(level = PRIVATE, makeFinal = true)
+public class CreateHotelJdbcRepository implements CreateHotelRepository {
+
+    JdbcClient jdbcClient;
+
+    @Override
+    public CreateHotelSqlResponse createHotel(@Nonnull CreateHotelSqlRequest request) {
+        return jdbcClient.sql(CREATE_HOTEL.sql())
+                .param("name", request.name())
+                .param("address", request.address())
+                .query((rs, rowNum) -> CreateHotelSqlResponse.builder()
+                        .id(rs.getLong("id"))
+                        .name(rs.getString("name"))
+                        .address(rs.getString("address"))
+                        .build()
+                )
+                .single();
+    }
+
+}

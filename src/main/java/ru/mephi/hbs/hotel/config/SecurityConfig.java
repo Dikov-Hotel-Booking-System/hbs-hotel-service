@@ -16,6 +16,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,12 +25,14 @@ import java.time.Instant;
 
 import static jakarta.servlet.DispatcherType.ERROR;
 import static org.springframework.http.HttpMethod.GET;
+import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.SWAGGER_UI_ALL;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.SWAGGER_UI_HTML;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS_ALL;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS_YAML;
+import static ru.mephi.hbs.hotel.controller.HotelController.CREATE_HOTEL;
 import static ru.mephi.hbs.hotel.controller.HotelController.GET_HOTELS;
 
 @Configuration
@@ -47,6 +50,9 @@ public class SecurityConfig {
         return http.sessionManagement(session -> session
                         .sessionCreationPolicy(STATELESS)
                 )
+                .csrf(csrf -> csrf.ignoringRequestMatchers(
+                        PathPatternRequestMatcher.withDefaults().matcher(POST, CREATE_HOTEL)
+                ))
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(ERROR)
                         .permitAll()
@@ -64,6 +70,11 @@ public class SecurityConfig {
                                 GET_HOTELS
                         )
                         .hasRole("USER")
+                        .requestMatchers(
+                                POST,
+                                CREATE_HOTEL
+                        )
+                        .hasRole("ADMIN")
                         .anyRequest().denyAll()
                 )
                 .oauth2ResourceServer(resourceServer -> resourceServer

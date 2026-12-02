@@ -3,7 +3,9 @@ package ru.mephi.hbs.hotel.exception;
 import jakarta.annotation.Nonnull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -29,13 +31,21 @@ public class GlobalExceptionHandler {
                 .map(GlobalExceptionHandler::mapToFieldErrorResponse)
                 .toList();
 
-        return ResponseEntity.status(VALIDATION_ERROR.getStatus())
-                .body(ValidationErrorApiResponse.builder()
-                        .errorCode(VALIDATION_ERROR.getCode())
-                        .message(VALIDATION_ERROR.getMessage())
-                        .fieldErrors(fieldErrors)
-                        .build()
-                );
+        return buildValidationErrorResponse(fieldErrors);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ValidationErrorApiResponse> handleHttpMessageNotReadableException() {
+        return buildValidationErrorResponse(List.of());
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<Void> handleHttpMediaTypeNotSupportedException(
+            @Nonnull HttpMediaTypeNotSupportedException exception
+    ) {
+        return ResponseEntity.status(exception.getStatusCode())
+                .headers(exception.getHeaders())
+                .build();
     }
 
     @ExceptionHandler(Exception.class)
@@ -46,6 +56,19 @@ public class GlobalExceptionHandler {
                 INTERNAL_ERROR,
                 INTERNAL_ERROR.getMessage()
         );
+    }
+
+    @Nonnull
+    private static ResponseEntity<ValidationErrorApiResponse> buildValidationErrorResponse(
+            @Nonnull List<ValidationErrorApiResponse.FieldErrorItemApiResponse> fieldErrors
+    ) {
+        return ResponseEntity.status(VALIDATION_ERROR.getStatus())
+                .body(ValidationErrorApiResponse.builder()
+                        .errorCode(VALIDATION_ERROR.getCode())
+                        .message(VALIDATION_ERROR.getMessage())
+                        .fieldErrors(fieldErrors)
+                        .build()
+                );
     }
 
     @Nonnull

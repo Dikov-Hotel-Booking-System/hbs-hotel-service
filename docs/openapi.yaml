@@ -36,8 +36,54 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/GetHotelsApiResponse"
+    post:
+      tags:
+      - hotel-controller
+      summary: добавление отеля
+      operationId: createHotel
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHotelApiRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateHotelApiResponse"
 components:
   schemas:
+    CreateHotelApiRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          minLength: 0
+        address:
+          type: string
+          maxLength: 255
+          minLength: 0
+      required:
+      - address
+      - name
+    CreateHotelApiResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        address:
+          type: string
+      required:
+      - address
+      - id
+      - name
     GetHotelsApiResponse:
       type: object
       properties:
