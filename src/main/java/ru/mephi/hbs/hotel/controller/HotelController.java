@@ -5,13 +5,12 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ru.mephi.hbs.hotel.annotation.Admin;
 import ru.mephi.hbs.hotel.model.api.request.CreateHotelApiRequest;
 import ru.mephi.hbs.hotel.model.api.request.GetHotelsApiRequest;
 import ru.mephi.hbs.hotel.model.api.response.CreateHotelApiResponse;
@@ -22,24 +21,24 @@ import ru.mephi.hbs.hotel.service.GetHotelsService;
 import static lombok.AccessLevel.PRIVATE;
 
 @RestController
-@RequestMapping(HotelController.BASE)
 @RequiredArgsConstructor
 @FieldDefaults(level = PRIVATE, makeFinal = true)
 public class HotelController {
 
-    public static final String BASE = "/api/hotels";
+    public static final String GET_HOTELS = "/api/hotels";
+    public static final String CREATE_HOTEL = "/api/hotels";
 
     GetHotelsService getHotelsService;
     CreateHotelService createHotelService;
 
-    @GetMapping
+    @GetMapping(GET_HOTELS)
     @Operation(summary = "получение страницы отелей")
     public ResponseEntity<GetHotelsApiResponse> getHotels(@ModelAttribute @Valid GetHotelsApiRequest request) {
         return ResponseEntity.ok(getHotelsService.getHotels(request));
     }
 
-    @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping(CREATE_HOTEL)
+    @Admin
     @Operation(summary = "добавление отеля")
     public ResponseEntity<CreateHotelApiResponse> createHotel(@RequestBody @Valid CreateHotelApiRequest request) {
         return ResponseEntity.ok(createHotelService.createHotel(request));
