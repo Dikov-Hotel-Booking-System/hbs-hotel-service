@@ -7,6 +7,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.mephi.hbs.hotel.mapper.ToApiMapper;
+import ru.mephi.hbs.hotel.mapper.ToSqlMapper;
 import ru.mephi.hbs.hotel.model.api.request.CreateHotelApiRequest;
 import ru.mephi.hbs.hotel.model.api.response.CreateHotelApiResponse;
 import ru.mephi.hbs.hotel.model.sql.request.CreateHotelSqlRequest;
@@ -25,6 +26,9 @@ class CreateHotelServiceTest {
 
     @Mock
     CreateHotelRepository createHotelRepository;
+
+    @Mock
+    ToSqlMapper<CreateHotelApiRequest, CreateHotelSqlRequest> createHotelSqlMapper;
 
     @Mock
     ToApiMapper<CreateHotelSqlResponse, CreateHotelApiResponse> createHotelApiMapper;
@@ -54,6 +58,7 @@ class CreateHotelServiceTest {
                 .address(ADDRESS)
                 .build();
 
+        when(createHotelSqlMapper.toSql(request)).thenReturn(sqlRequest);
         when(createHotelRepository.createHotel(sqlRequest)).thenReturn(sqlResponse);
         when(createHotelApiMapper.toApi(sqlResponse)).thenReturn(expected);
 
