@@ -10,3 +10,14 @@ databaseChangeLog:
         - sqlFile:
             path: rollback_001.sql
             relativeToChangelogFile: true
+  - changeSet:
+      id: add-unique-hotel-address
+      author: a.o.dikov
+      changes:
+        - sqlFile:
+            path: init_002.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sqlFile:
+            path: rollback_002.sql
+            relativeToChangelogFile: true

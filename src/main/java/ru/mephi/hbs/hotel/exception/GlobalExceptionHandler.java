@@ -2,8 +2,10 @@ package ru.mephi.hbs.hotel.exception;
 
 import jakarta.annotation.Nonnull;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -14,12 +16,23 @@ import ru.mephi.hbs.hotel.model.api.response.ValidationErrorApiResponse;
 
 import java.util.List;
 
-import static ru.mephi.hbs.hotel.exception.ErrorType.INTERNAL_ERROR;
-import static ru.mephi.hbs.hotel.exception.ErrorType.VALIDATION_ERROR;
+import static ru.mephi.hbs.hotel.exception.SystemErrorType.INTERNAL_ERROR;
+import static ru.mephi.hbs.hotel.exception.SystemErrorType.VALIDATION_ERROR;
 
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(BusinessLogicException.class)
+    public ResponseEntity<ErrorApiResponse> handleBusinessLogicException(@Nonnull BusinessLogicException exception) {
+        BusinessErrorType errorType = exception.getErrorType();
+        return buildErrorResponse(errorType.getStatus(), errorType.getCode(), errorType.getMessage());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public void handleAccessDeniedException(@Nonnull AccessDeniedException exception) {
+        throw exception;
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ValidationErrorApiResponse> handleMethodArgumentNotValidException(
@@ -52,10 +65,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorApiResponse> handleException(@Nonnull Exception exception) {
         log.error("Неожиданная ошибка", exception);
 
-        return buildErrorResponse(
-                INTERNAL_ERROR,
-                INTERNAL_ERROR.getMessage()
-        );
+        return buildErrorResponse(INTERNAL_ERROR.getStatus(), INTERNAL_ERROR.getCode(), INTERNAL_ERROR.getMessage());
     }
 
     @Nonnull
@@ -82,13 +92,14 @@ public class GlobalExceptionHandler {
     }
 
     @Nonnull
-    private ResponseEntity<ErrorApiResponse> buildErrorResponse(
-            @Nonnull ErrorType errorType,
-            String message
+    private static ResponseEntity<ErrorApiResponse> buildErrorResponse(
+            @Nonnull HttpStatus status,
+            int code,
+            @Nonnull String message
     ) {
-        return ResponseEntity.status(errorType.getStatus())
+        return ResponseEntity.status(status)
                 .body(ErrorApiResponse.builder()
-                        .errorCode(errorType.getCode())
+                        .errorCode(code)
                         .message(message)
                         .build()
                 );
