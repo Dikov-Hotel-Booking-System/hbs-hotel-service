@@ -8,6 +8,7 @@ public record ErrorApiResponse(
 
         @JsonProperty(value = "error_code", required = true)
         Integer errorCode,
+
         @JsonProperty(value = "message", required = true)
         String message
 
