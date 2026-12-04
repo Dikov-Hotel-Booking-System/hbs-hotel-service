@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 
 import static lombok.AccessLevel.PRIVATE;
 import static org.springframework.http.HttpStatus.CONFLICT;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Getter
 @RequiredArgsConstructor
@@ -14,6 +15,8 @@ import static org.springframework.http.HttpStatus.CONFLICT;
 public enum BusinessErrorType {
 
     HOTEL_ADDRESS_ALREADY_EXISTS(1001, CONFLICT, "отель с таким адресом уже существует"),
+    HOTEL_NOT_FOUND(1003, NOT_FOUND, "отель не найден"),
+    ROOM_NUMBER_ALREADY_EXISTS(1004, CONFLICT, "номер с таким обозначением уже есть в отеле"),
     ;
 
     int code;

@@ -15,6 +15,8 @@ public enum QueryPath {
     GET_HOTELS("queries/get_hotels/get_hotels.sql"),
     COUNT_HOTELS("queries/get_hotels/count_hotels.sql"),
     CREATE_HOTEL("queries/create_hotel/create_hotel.sql"),
+    LOCK_HOTEL("queries/create_room/lock_hotel.sql"),
+    CREATE_ROOM("queries/create_room/create_room.sql"),
     ;
 
     @Nonnull
