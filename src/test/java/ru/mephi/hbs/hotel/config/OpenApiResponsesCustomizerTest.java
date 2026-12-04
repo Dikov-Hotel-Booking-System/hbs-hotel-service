@@ -17,17 +17,18 @@ import java.util.Set;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
-class BusinessErrorOpenApiCustomizerTest {
+class OpenApiResponsesCustomizerTest {
 
     @Test
-    @DisplayName("Ошибки попадают только в заданную операцию и делят один ответ при совпадении статуса")
-    void customise_shouldGroupErrorsForConfiguredOperation() throws IOException {
+    @DisplayName("Операция получает указанный успешный статус и примеры бизнес-ошибок")
+    void customise_shouldUseDocumentedResponses() throws IOException {
         String markdown = """
                 ## OpenAPI
 
-                ```openapi errors=HOTEL_NOT_FOUND, ROOM_NUMBER_ALREADY_EXISTS, HOTEL_ADDRESS_ALREADY_EXISTS
+                ```openapi status=201 errors=HOTEL_NOT_FOUND, ROOM_NUMBER_ALREADY_EXISTS, HOTEL_ADDRESS_ALREADY_EXISTS
                 createRoom
                 ```
 
@@ -36,9 +37,10 @@ class BusinessErrorOpenApiCustomizerTest {
                 ```
                 """;
         Resource document = new ByteArrayResource(markdown.getBytes(UTF_8));
-        BusinessErrorOpenApiCustomizer customizer = new BusinessErrorOpenApiCustomizer(new Resource[]{document});
+        OpenApiResponsesCustomizer customizer = new OpenApiResponsesCustomizer(new Resource[]{document});
+        ApiResponse success = new ApiResponse().description("OK");
         Operation createRoom = new Operation().operationId("createRoom")
-                .responses(new ApiResponses().addApiResponse("201", new ApiResponse().description("Created")));
+                .responses(new ApiResponses().addApiResponse("200", success));
         Operation getHotels = new Operation().operationId("getHotels")
                 .responses(new ApiResponses().addApiResponse("200", new ApiResponse().description("OK")));
         OpenAPI openApi = new OpenAPI()
@@ -49,6 +51,8 @@ class BusinessErrorOpenApiCustomizerTest {
         customizer.customise(openApi);
 
         assertEquals(Set.of("201", "404", "409"), createRoom.getResponses().keySet());
+        assertSame(success, createRoom.getResponses().get("201"));
+        assertEquals("Created", success.getDescription());
         assertEquals(Set.of("200"), getHotels.getResponses().keySet());
         MediaType conflictBody = createRoom.getResponses().get("409").getContent().get(APPLICATION_JSON_VALUE);
         assertEquals(Set.of("ROOM_NUMBER_ALREADY_EXISTS", "HOTEL_ADDRESS_ALREADY_EXISTS"), conflictBody.getExamples().keySet());

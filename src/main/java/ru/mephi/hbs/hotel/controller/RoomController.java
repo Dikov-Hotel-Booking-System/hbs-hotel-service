@@ -4,9 +4,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import ru.mephi.hbs.hotel.annotation.Admin;
 import ru.mephi.hbs.hotel.model.api.request.CreateRoomApiRequest;
@@ -26,11 +26,10 @@ public class RoomController {
     CreateRoomService createRoomService;
 
     @Admin
-    @ResponseStatus(CREATED)
     @PostMapping(CREATE_ROOM)
     @Operation(summary = "добавление номера в отель")
-    public CreateRoomApiResponse createRoom(@RequestBody @Valid CreateRoomApiRequest request) {
-        return createRoomService.createRoom(request);
+    public ResponseEntity<CreateRoomApiResponse> createRoom(@RequestBody @Valid CreateRoomApiRequest request) {
+        return ResponseEntity.status(CREATED).body(createRoomService.createRoom(request));
     }
 
 }

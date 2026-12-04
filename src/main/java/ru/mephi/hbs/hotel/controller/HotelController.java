@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import ru.mephi.hbs.hotel.annotation.Admin;
 import ru.mephi.hbs.hotel.model.api.request.CreateHotelApiRequest;
@@ -40,10 +39,9 @@ public class HotelController {
 
     @Admin
     @PostMapping(BASE)
-    @ResponseStatus(CREATED)
     @Operation(summary = "добавление отеля")
-    public CreateHotelApiResponse createHotel(@RequestBody @Valid CreateHotelApiRequest request) {
-        return createHotelService.createHotel(request);
+    public ResponseEntity<CreateHotelApiResponse> createHotel(@RequestBody @Valid CreateHotelApiRequest request) {
+        return ResponseEntity.status(CREATED).body(createHotelService.createHotel(request));
     }
 
 }

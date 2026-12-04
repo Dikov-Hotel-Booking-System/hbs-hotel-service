@@ -6,7 +6,7 @@
 
 ## 📘 OpenAPI
 
-```openapi errors=HOTEL_ADDRESS_ALREADY_EXISTS
+```openapi status=201 errors=HOTEL_ADDRESS_ALREADY_EXISTS
 createHotel
 ```
 
