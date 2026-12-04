@@ -52,7 +52,10 @@ tasks.withType<Test> {
 }
 
 tasks.processResources {
-	from("docs/openapi-business-errors.properties")
+	from("docs/endpoints") {
+		include("**/*.md")
+		into("openapi/endpoints")
+	}
 }
 
 val openApiPort = 18082

@@ -11,7 +11,6 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.support.PropertiesLoaderUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import ru.mephi.hbs.hotel.exception.BusinessErrorType;
@@ -22,32 +21,47 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
+import static java.util.regex.Pattern.MULTILINE;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 @Component
 public class BusinessErrorOpenApiCustomizer implements OpenApiCustomizer {
 
     private static final String ERROR_SCHEMA = ErrorApiResponse.class.getSimpleName();
+    private static final Pattern OPEN_API_ERRORS = Pattern.compile(
+            "^```openapi\\h+errors=([^\\r\\n]*)\\R([^\\r\\n]+)\\R```\\h*$",
+            MULTILINE
+    );
 
     private final Map<String, List<BusinessErrorType>> operationErrors;
 
     public BusinessErrorOpenApiCustomizer(
-            @Value("classpath:openapi-business-errors.properties") Resource source
+            @Value("classpath*:openapi/endpoints/**/*.md") Resource[] documents
     ) throws IOException {
-        Properties properties = PropertiesLoaderUtils.loadProperties(source);
-        operationErrors = properties.stringPropertyNames().stream()
-                .collect(toMap(identity(), operationId -> Arrays.stream(properties.getProperty(operationId).split(",", -1))
-                        .map(String::trim)
+        Map<String, List<BusinessErrorType>> errorsByOperation = new LinkedHashMap<>();
+        for (Resource document : documents) {
+            Matcher block = OPEN_API_ERRORS.matcher(document.getContentAsString(UTF_8));
+            while (block.find()) {
+                String operationId = block.group(2).strip();
+                List<BusinessErrorType> errors = Arrays.stream(block.group(1).split(",", -1))
+                        .map(String::strip)
                         .map(BusinessErrorType::valueOf)
                         .distinct()
-                        .toList()
-                ));
+                        .toList();
+                if (errorsByOperation.putIfAbsent(operationId, errors) != null) {
+                    throw new IllegalStateException("повторное объявление ошибок OpenAPI: " + operationId);
+                }
+            }
+        }
+        operationErrors = Map.copyOf(errorsByOperation);
     }
 
     @Override

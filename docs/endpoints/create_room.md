@@ -6,7 +6,7 @@
 
 ## 📘 OpenAPI
 
-```openapi
+```openapi errors=HOTEL_NOT_FOUND,ROOM_NUMBER_ALREADY_EXISTS
 createRoom
 ```
 

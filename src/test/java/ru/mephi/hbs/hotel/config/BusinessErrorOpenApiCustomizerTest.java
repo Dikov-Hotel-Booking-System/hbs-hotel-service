@@ -10,6 +10,7 @@ import io.swagger.v3.oas.models.responses.ApiResponses;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
 
 import java.io.IOException;
 import java.util.Set;
@@ -23,9 +24,19 @@ class BusinessErrorOpenApiCustomizerTest {
     @Test
     @DisplayName("Ошибки попадают только в заданную операцию и делят один ответ при совпадении статуса")
     void customise_shouldGroupErrorsForConfiguredOperation() throws IOException {
-        String properties = "createRoom=HOTEL_NOT_FOUND,ROOM_NUMBER_ALREADY_EXISTS,HOTEL_ADDRESS_ALREADY_EXISTS";
-        BusinessErrorOpenApiCustomizer customizer =
-                new BusinessErrorOpenApiCustomizer(new ByteArrayResource(properties.getBytes(UTF_8)));
+        String markdown = """
+                ## OpenAPI
+
+                ```openapi errors=HOTEL_NOT_FOUND, ROOM_NUMBER_ALREADY_EXISTS, HOTEL_ADDRESS_ALREADY_EXISTS
+                createRoom
+                ```
+
+                ```openapi
+                getHotels
+                ```
+                """;
+        Resource document = new ByteArrayResource(markdown.getBytes(UTF_8));
+        BusinessErrorOpenApiCustomizer customizer = new BusinessErrorOpenApiCustomizer(new Resource[]{document});
         Operation createRoom = new Operation().operationId("createRoom")
                 .responses(new ApiResponses().addApiResponse("201", new ApiResponse().description("Created")));
         Operation getHotels = new Operation().operationId("getHotels")
