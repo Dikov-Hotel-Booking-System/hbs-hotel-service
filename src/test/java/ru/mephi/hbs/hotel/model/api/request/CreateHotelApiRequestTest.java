@@ -4,6 +4,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -51,7 +52,7 @@ class CreateHotelApiRequestTest {
         assertEquals(expectedField, violations.iterator().next().getPropertyPath().toString());
     }
 
-    private static Stream<Arguments> invalidRequests() {
+    private static @NonNull Stream<Arguments> invalidRequests() {
         String tooLong = "a".repeat(MAX_LENGTH + 1);
 
         return Stream.of(
