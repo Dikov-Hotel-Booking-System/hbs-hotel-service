@@ -34,6 +34,7 @@ import static org.springframework.http.HttpStatus.CREATED;
 public class RoomController {
 
     public static final String BASE = "/api/rooms";
+    public static final String GET_RECOMMENDED_ROOMS = BASE + "/recommend";
     public static final String GET_ROOM_STATISTICS = BASE + "/statistics";
 
     CreateRoomService createRoomService;
@@ -47,6 +48,14 @@ public class RoomController {
             @ModelAttribute @Valid GetAvailableRoomsApiRequest request
     ) {
         return ResponseEntity.ok(getAvailableRoomsService.getAvailableRooms(request));
+    }
+
+    @GetMapping(GET_RECOMMENDED_ROOMS)
+    @Operation(summary = "получение списка рекомендованных номеров на заданные даты")
+    public ResponseEntity<GetAvailableRoomsApiResponse> getRecommendedRooms(
+            @ModelAttribute @Valid GetAvailableRoomsApiRequest request
+    ) {
+        return ResponseEntity.ok(getAvailableRoomsService.getRecommendedRooms(request));
     }
 
     @Admin

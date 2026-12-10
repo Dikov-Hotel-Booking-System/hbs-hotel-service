@@ -74,7 +74,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 GET,
                                 HotelController.BASE,
-                                RoomController.BASE
+                                RoomController.BASE,
+                                RoomController.GET_RECOMMENDED_ROOMS
                         )
                         .hasRole("USER")
                         .requestMatchers(GET, RoomController.GET_ROOM_STATISTICS)

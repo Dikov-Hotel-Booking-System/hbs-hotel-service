@@ -36,6 +36,18 @@ public class GetAvailableRoomsService {
 
     @Transactional(readOnly = true, isolation = REPEATABLE_READ)
     public GetAvailableRoomsApiResponse getAvailableRooms(@Nonnull GetAvailableRoomsApiRequest request) {
+        return getPage(request, SortOrder.ID);
+    }
+
+    @Transactional(readOnly = true, isolation = REPEATABLE_READ)
+    public GetAvailableRoomsApiResponse getRecommendedRooms(@Nonnull GetAvailableRoomsApiRequest request) {
+        return getPage(request, SortOrder.TIMES_BOOKED);
+    }
+
+    private GetAvailableRoomsApiResponse getPage(
+            @Nonnull GetAvailableRoomsApiRequest request,
+            @Nonnull SortOrder order
+    ) {
         if (!request.startDate().isBefore(request.endDate())) {
             throw BusinessLogicException.of(INVALID_STAY_DATES);
         }
@@ -51,6 +63,7 @@ public class GetAvailableRoomsService {
         List<AvailableRoomItemApiResponse> rooms = getAvailableRoomsRepository
                 .getAvailableRooms(GetAvailableRoomsSqlRequest.builder()
                         .dates(dates)
+                        .sortByTimesBooked(order == SortOrder.TIMES_BOOKED)
                         .limit(size)
                         .offset((long) page * size)
                         .build()
@@ -68,6 +81,11 @@ public class GetAvailableRoomsService {
                 .totalPages(Math.ceilDiv(totalElements, size))
                 .rooms(rooms)
                 .build();
+    }
+
+    private enum SortOrder {
+        ID,
+        TIMES_BOOKED,
     }
 
 }

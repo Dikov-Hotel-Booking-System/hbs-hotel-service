@@ -131,4 +131,41 @@ class GetAvailableRoomsServiceTest {
         verifyNoInteractions(getAvailableRoomsRepository, availableRoomItemApiMapper);
     }
 
+    @Test
+    @DisplayName("Метод рекомендаций запрашивает свободные номера в порядке числа бронирований")
+    void requestsRecommendationsSortedByTimesBooked() {
+        GetAvailableRoomsApiRequest request = GetAvailableRoomsApiRequest.builder()
+                .startDate(START_DATE)
+                .endDate(END_DATE)
+                .build();
+        GetAvailableRoomsSqlRequest sqlRequest = GetAvailableRoomsSqlRequest.builder()
+                .dates(DATES)
+                .sortByTimesBooked(true)
+                .limit(DEFAULT_SIZE)
+                .offset(0L)
+                .build();
+        when(getAvailableRoomsRepository.getAvailableRooms(sqlRequest)).thenReturn(List.of());
+        when(getAvailableRoomsRepository.countAvailableRooms(DATES)).thenReturn(0L);
+
+        GetAvailableRoomsApiResponse response = getAvailableRoomsService.getRecommendedRooms(request);
+
+        assertEquals(DEFAULT_SIZE, response.size());
+        assertEquals(List.of(), response.rooms());
+    }
+
+    @Test
+    @DisplayName("Метод рекомендаций отклоняет одинаковые даты заезда и выезда")
+    void rejectsRecommendationsWithInvalidDates() {
+        GetAvailableRoomsApiRequest request = GetAvailableRoomsApiRequest.builder()
+                .startDate(START_DATE)
+                .endDate(START_DATE)
+                .build();
+
+        BusinessLogicException exception = assertThrows(BusinessLogicException.class,
+                () -> getAvailableRoomsService.getRecommendedRooms(request));
+
+        assertEquals(INVALID_STAY_DATES, exception.getErrorType());
+        verifyNoInteractions(getAvailableRoomsRepository, availableRoomItemApiMapper);
+    }
+
 }

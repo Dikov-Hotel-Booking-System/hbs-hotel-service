@@ -246,6 +246,56 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/GetRoomStatisticsApiResponse"
+  /api/rooms/recommend:
+    get:
+      tags:
+      - room-controller
+      summary: получение списка рекомендованных номеров на заданные даты
+      operationId: getRecommendedRooms
+      parameters:
+      - name: start_date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: end_date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetAvailableRoomsApiResponse"
+        "400":
+          description: дата выезда должна быть позже даты заезда
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1012
+                message: дата выезда должна быть позже даты заезда
 components:
   schemas:
     CreateRoomApiRequest:

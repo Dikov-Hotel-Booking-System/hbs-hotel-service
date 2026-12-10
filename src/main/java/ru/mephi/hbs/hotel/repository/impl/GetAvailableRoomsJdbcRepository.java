@@ -28,6 +28,7 @@ public class GetAvailableRoomsJdbcRepository implements GetAvailableRoomsReposit
         return jdbcClient.sql(GET_AVAILABLE_ROOMS.sql())
                 .param("start_date", request.dates().startDate())
                 .param("end_date", request.dates().endDate())
+                .param("sort_by_times_booked", request.sortByTimesBooked())
                 .param("limit", request.limit())
                 .param("offset", request.offset())
                 .query((rs, rowNum) -> GetAvailableRoomsSqlResponse.builder()

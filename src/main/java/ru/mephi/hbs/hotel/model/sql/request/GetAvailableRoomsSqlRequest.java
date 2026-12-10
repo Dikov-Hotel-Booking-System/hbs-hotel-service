@@ -9,6 +9,8 @@ public record GetAvailableRoomsSqlRequest(
         @Nonnull
         RoomAvailabilityDatesSqlRequest dates,
 
+        boolean sortByTimesBooked,
+
         @Nonnull
         Integer limit,
 
