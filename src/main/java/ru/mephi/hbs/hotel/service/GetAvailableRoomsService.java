@@ -5,11 +5,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.mephi.hbs.hotel.exception.BusinessLogicException;
+import ru.mephi.hbs.hotel.domainrule.StayDatesRule;
 import ru.mephi.hbs.hotel.mapper.ToApiMapper;
 import ru.mephi.hbs.hotel.model.api.request.GetAvailableRoomsApiRequest;
 import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse;
 import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse.AvailableRoomItemApiResponse;
+import ru.mephi.hbs.hotel.model.domainrule.request.StayDatesRuleRequest;
 import ru.mephi.hbs.hotel.model.sql.request.GetAvailableRoomsSqlRequest;
 import ru.mephi.hbs.hotel.model.sql.request.RoomAvailabilityDatesSqlRequest;
 import ru.mephi.hbs.hotel.model.sql.response.GetAvailableRoomsSqlResponse;
@@ -20,7 +21,6 @@ import java.util.List;
 import static java.util.Objects.requireNonNullElse;
 import static lombok.AccessLevel.PRIVATE;
 import static org.springframework.transaction.annotation.Isolation.REPEATABLE_READ;
-import static ru.mephi.hbs.hotel.exception.BusinessErrorType.INVALID_STAY_DATES;
 
 @Service
 @RequiredArgsConstructor
@@ -34,11 +34,15 @@ public class GetAvailableRoomsService {
 
     ToApiMapper<GetAvailableRoomsSqlResponse, AvailableRoomItemApiResponse> availableRoomItemApiMapper;
 
+    StayDatesRule stayDatesRule;
+
     @Transactional(readOnly = true, isolation = REPEATABLE_READ)
     public GetAvailableRoomsApiResponse getAvailableRooms(@Nonnull GetAvailableRoomsApiRequest request) {
-        if (!request.startDate().isBefore(request.endDate())) {
-            throw BusinessLogicException.of(INVALID_STAY_DATES);
-        }
+        stayDatesRule.validate(StayDatesRuleRequest.builder()
+                .startDate(request.startDate())
+                .endDate(request.endDate())
+                .build()
+        );
 
         int page = requireNonNullElse(request.page(), DEFAULT_PAGE);
         int size = requireNonNullElse(request.size(), DEFAULT_SIZE);

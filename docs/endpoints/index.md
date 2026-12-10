@@ -7,3 +7,4 @@
 - [Удаление номера](delete_room.md)
 - [Статистика загруженности номеров](get_room_statistics.md)
 - [Список свободных номеров](get_available_rooms.md)
+- [Рекомендованные номера](get_recommended_rooms.md)
