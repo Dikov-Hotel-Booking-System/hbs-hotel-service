@@ -36,11 +36,11 @@ public class GetRoomStatisticsService {
         int page = requireNonNullElse(request.page(), DEFAULT_PAGE);
         int size = requireNonNullElse(request.size(), DEFAULT_SIZE);
 
-        List<RoomStatisticsItemApiResponse> rooms = getRoomStatisticsRepository.getRoomStatistics(
-                        GetRoomStatisticsSqlRequest.builder()
-                                .limit(size)
-                                .offset((long) page * size)
-                                .build()
+        List<RoomStatisticsItemApiResponse> rooms = getRoomStatisticsRepository
+                .getRoomStatistics(GetRoomStatisticsSqlRequest.builder()
+                        .limit(size)
+                        .offset((long) page * size)
+                        .build()
                 )
                 .stream()
                 .map(roomStatisticsItemApiMapper::toApi)
