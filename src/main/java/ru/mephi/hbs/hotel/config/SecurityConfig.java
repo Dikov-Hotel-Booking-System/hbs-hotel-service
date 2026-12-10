@@ -73,6 +73,8 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(GET, HotelController.BASE)
                         .hasRole("USER")
+                        .requestMatchers(GET, RoomController.GET_ROOM_STATISTICS)
+                        .authenticated()
                         .requestMatchers(
                                 POST,
                                 HotelController.BASE,

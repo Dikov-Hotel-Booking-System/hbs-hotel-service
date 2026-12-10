@@ -21,6 +21,8 @@ public enum QueryPath {
     DELETE_ROOM("queries/delete_room/delete_room.sql"),
     LOCK_HOTEL_FOR_DELETE("queries/delete_hotel/lock_hotel.sql"),
     DELETE_HOTEL("queries/delete_hotel/delete_hotel.sql"),
+    GET_ROOM_STATISTICS("queries/get_room_statistics/get_room_statistics.sql"),
+    COUNT_ROOMS("queries/get_room_statistics/count_rooms.sql"),
     ;
 
     @Nonnull
