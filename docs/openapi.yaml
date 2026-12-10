@@ -286,7 +286,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/GetAvailableRoomsApiResponse"
+                $ref: "#/components/schemas/GetRecommendedRoomsApiResponse"
         "400":
           description: дата выезда должна быть позже даты заезда
           content:
@@ -439,6 +439,46 @@ components:
       - id
       - number
       - times_booked
+    GetRecommendedRoomsApiResponse:
+      type: object
+      properties:
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total_elements:
+          type: integer
+          format: int64
+        total_pages:
+          type: integer
+          format: int64
+        rooms:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecommendedRoomItemApiResponse"
+      required:
+      - page
+      - rooms
+      - size
+      - total_elements
+      - total_pages
+    RecommendedRoomItemApiResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        hotel_id:
+          type: integer
+          format: int64
+        number:
+          type: string
+      required:
+      - hotel_id
+      - id
+      - number
     GetHotelsApiResponse:
       type: object
       properties:

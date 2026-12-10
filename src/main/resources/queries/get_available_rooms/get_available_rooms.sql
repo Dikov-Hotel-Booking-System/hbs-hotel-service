@@ -11,7 +11,6 @@ where r.available
         and rr.start_date < :end_date
         and rr.end_date > :start_date
   )
-order by case when :sort_by_times_booked then r.times_booked end,
-         r.id
+order by r.id
 limit :limit
 offset :offset

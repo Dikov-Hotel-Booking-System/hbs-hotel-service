@@ -25,6 +25,8 @@ public enum QueryPath {
     COUNT_ROOMS("queries/get_room_statistics/count_rooms.sql"),
     GET_AVAILABLE_ROOMS("queries/get_available_rooms/get_available_rooms.sql"),
     COUNT_AVAILABLE_ROOMS("queries/get_available_rooms/count_available_rooms.sql"),
+    GET_RECOMMENDED_ROOMS("queries/get_recommended_rooms/get_recommended_rooms.sql"),
+    COUNT_RECOMMENDED_ROOMS("queries/get_recommended_rooms/count_recommended_rooms.sql"),
     ;
 
     @Nonnull

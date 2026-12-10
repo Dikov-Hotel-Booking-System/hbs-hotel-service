@@ -6,17 +6,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.mephi.hbs.hotel.domainrule.UnreturnedRule;
+import ru.mephi.hbs.hotel.domainrule.StayDatesRule;
 import ru.mephi.hbs.hotel.exception.BusinessLogicException;
 import ru.mephi.hbs.hotel.mapper.ToApiMapper;
-import ru.mephi.hbs.hotel.model.api.request.GetAvailableRoomsApiRequest;
-import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse;
-import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse.AvailableRoomItemApiResponse;
+import ru.mephi.hbs.hotel.model.api.request.GetRecommendedRoomsApiRequest;
+import ru.mephi.hbs.hotel.model.api.response.GetRecommendedRoomsApiResponse;
+import ru.mephi.hbs.hotel.model.api.response.GetRecommendedRoomsApiResponse.RecommendedRoomItemApiResponse;
 import ru.mephi.hbs.hotel.model.domainrule.request.StayDatesRuleRequest;
-import ru.mephi.hbs.hotel.model.sql.request.GetAvailableRoomsSqlRequest;
-import ru.mephi.hbs.hotel.model.sql.request.RoomAvailabilityDatesSqlRequest;
-import ru.mephi.hbs.hotel.model.sql.response.GetAvailableRoomsSqlResponse;
-import ru.mephi.hbs.hotel.repository.GetRecommendedRoomsRepositorySlice;
+import ru.mephi.hbs.hotel.model.sql.request.GetRecommendedRoomsSqlRequest;
+import ru.mephi.hbs.hotel.model.sql.request.RecommendedRoomDatesSqlRequest;
+import ru.mephi.hbs.hotel.model.sql.response.GetRecommendedRoomsSqlResponse;
+import ru.mephi.hbs.hotel.repository.GetRecommendedRoomsRepository;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -34,15 +34,18 @@ class GetRecommendedRoomsServiceTest {
     private static final LocalDate START_DATE = LocalDate.of(2026, 12, 5);
     private static final LocalDate END_DATE = START_DATE.plusDays(1);
     private static final int DEFAULT_SIZE = 20;
+    private static final long ROOM_ID = 1L;
+    private static final long HOTEL_ID = 2L;
+    private static final String NUMBER = "number";
 
     @Mock
-    GetRecommendedRoomsRepositorySlice getRecommendedRoomsRepository;
+    GetRecommendedRoomsRepository getRecommendedRoomsRepository;
 
     @Mock
-    ToApiMapper<GetAvailableRoomsSqlResponse, AvailableRoomItemApiResponse> availableRoomItemApiMapper;
+    ToApiMapper<GetRecommendedRoomsSqlResponse, RecommendedRoomItemApiResponse> recommendedRoomItemApiMapper;
 
     @Mock
-    UnreturnedRule<StayDatesRuleRequest> stayDatesRule;
+    StayDatesRule stayDatesRule;
 
     @InjectMocks
     GetRecommendedRoomsService getRecommendedRoomsService;
@@ -50,32 +53,46 @@ class GetRecommendedRoomsServiceTest {
     @Test
     @DisplayName("Метод возвращает страницу рекомендаций с параметрами по умолчанию")
     void usesDefaultPaginationForRecommendations() {
-        GetAvailableRoomsApiRequest request = GetAvailableRoomsApiRequest.builder()
+        GetRecommendedRoomsApiRequest request = GetRecommendedRoomsApiRequest.builder()
                 .startDate(START_DATE)
                 .endDate(END_DATE)
                 .build();
-        RoomAvailabilityDatesSqlRequest dates = RoomAvailabilityDatesSqlRequest.builder()
+        RecommendedRoomDatesSqlRequest dates = RecommendedRoomDatesSqlRequest.builder()
                 .startDate(START_DATE)
                 .endDate(END_DATE)
                 .build();
-        GetAvailableRoomsSqlRequest sqlRequest = GetAvailableRoomsSqlRequest.builder()
+        GetRecommendedRoomsSqlRequest sqlRequest = GetRecommendedRoomsSqlRequest.builder()
                 .dates(dates)
                 .limit(DEFAULT_SIZE)
                 .offset(0L)
                 .build();
-        when(getRecommendedRoomsRepository.getRecommendedRooms(sqlRequest)).thenReturn(List.of());
-        when(getRecommendedRoomsRepository.countAvailableRooms(dates)).thenReturn(0L);
+        GetRecommendedRoomsSqlResponse row = GetRecommendedRoomsSqlResponse.builder()
+                .id(ROOM_ID)
+                .hotelId(HOTEL_ID)
+                .number(NUMBER)
+                .build();
+        RecommendedRoomItemApiResponse room = RecommendedRoomItemApiResponse.builder()
+                .id(ROOM_ID)
+                .hotelId(HOTEL_ID)
+                .number(NUMBER)
+                .build();
+        when(getRecommendedRoomsRepository.getRecommendedRooms(sqlRequest)).thenReturn(List.of(row));
+        when(getRecommendedRoomsRepository.countRecommendedRooms(dates)).thenReturn(1L);
+        when(recommendedRoomItemApiMapper.toApi(row)).thenReturn(room);
 
-        GetAvailableRoomsApiResponse response = getRecommendedRoomsService.getRecommendedRooms(request);
+        GetRecommendedRoomsApiResponse response = getRecommendedRoomsService.getRecommendedRooms(request);
 
+        assertEquals(0, response.page());
         assertEquals(DEFAULT_SIZE, response.size());
-        assertEquals(List.of(), response.rooms());
+        assertEquals(1L, response.totalElements());
+        assertEquals(1L, response.totalPages());
+        assertEquals(List.of(room), response.rooms());
     }
 
     @Test
     @DisplayName("При ошибке правила дат метод не запрашивает рекомендации")
     void rejectsInvalidStayDatesBeforeQuery() {
-        GetAvailableRoomsApiRequest request = GetAvailableRoomsApiRequest.builder()
+        GetRecommendedRoomsApiRequest request = GetRecommendedRoomsApiRequest.builder()
                 .startDate(START_DATE)
                 .endDate(START_DATE)
                 .build();
@@ -83,13 +100,13 @@ class GetRecommendedRoomsServiceTest {
                 .startDate(START_DATE)
                 .endDate(START_DATE)
                 .build();
-        doThrow(BusinessLogicException.of(INVALID_STAY_DATES)).when(stayDatesRule).apply(ruleRequest);
+        doThrow(BusinessLogicException.of(INVALID_STAY_DATES)).when(stayDatesRule).validate(ruleRequest);
 
         BusinessLogicException exception = assertThrows(BusinessLogicException.class,
                 () -> getRecommendedRoomsService.getRecommendedRooms(request));
 
         assertEquals(INVALID_STAY_DATES, exception.getErrorType());
-        verifyNoInteractions(getRecommendedRoomsRepository, availableRoomItemApiMapper);
+        verifyNoInteractions(getRecommendedRoomsRepository, recommendedRoomItemApiMapper);
     }
 
 }

@@ -35,7 +35,7 @@ sequenceDiagram
 ## 🧠 Алгоритм
 
 1. Hotel Service проверяет JWT, роль `USER`, даты и параметры страницы. Если дата выезда совпадает с датой заезда или предшествует ей, ответ содержит `400 Bad Request` и код `1012`.
-2. Сервис подставляет `page = 0` и `size = 20` по умолчанию. Репозиторий передаёт `sort_by_times_booked = true` и отбирает доступные номера без пересекающихся активных резервов. Перед пагинацией PostgreSQL сортирует результат по возрастанию `times_booked`, а при равенстве — по идентификатору.
+2. Сервис подставляет `page = 0` и `size = 20` по умолчанию. Репозиторий отбирает доступные номера без пересекающихся активных резервов. Перед пагинацией PostgreSQL сортирует результат по возрастанию `times_booked`, а при равенстве — по идентификатору.
 
    ```sql
    select r.id,       -- not null
@@ -51,8 +51,7 @@ sequenceDiagram
            and rr.start_date < :end_date
            and rr.end_date > :start_date
      )
-   order by case when :sort_by_times_booked then r.times_booked end,
-            r.id
+   order by r.times_booked, r.id
    limit :limit
    offset :offset
    ```

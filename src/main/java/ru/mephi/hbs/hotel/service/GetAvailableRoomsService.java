@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.mephi.hbs.hotel.domainrule.UnreturnedRule;
+import ru.mephi.hbs.hotel.domainrule.StayDatesRule;
 import ru.mephi.hbs.hotel.mapper.ToApiMapper;
 import ru.mephi.hbs.hotel.model.api.request.GetAvailableRoomsApiRequest;
 import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse;
@@ -34,11 +34,11 @@ public class GetAvailableRoomsService {
 
     ToApiMapper<GetAvailableRoomsSqlResponse, AvailableRoomItemApiResponse> availableRoomItemApiMapper;
 
-    UnreturnedRule<StayDatesRuleRequest> stayDatesRule;
+    StayDatesRule stayDatesRule;
 
     @Transactional(readOnly = true, isolation = REPEATABLE_READ)
     public GetAvailableRoomsApiResponse getAvailableRooms(@Nonnull GetAvailableRoomsApiRequest request) {
-        stayDatesRule.apply(StayDatesRuleRequest.builder()
+        stayDatesRule.validate(StayDatesRuleRequest.builder()
                 .startDate(request.startDate())
                 .endDate(request.endDate())
                 .build()

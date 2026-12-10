@@ -16,9 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 import ru.mephi.hbs.hotel.annotation.Admin;
 import ru.mephi.hbs.hotel.model.api.request.CreateRoomApiRequest;
 import ru.mephi.hbs.hotel.model.api.request.GetAvailableRoomsApiRequest;
+import ru.mephi.hbs.hotel.model.api.request.GetRecommendedRoomsApiRequest;
 import ru.mephi.hbs.hotel.model.api.request.GetRoomStatisticsApiRequest;
 import ru.mephi.hbs.hotel.model.api.response.CreateRoomApiResponse;
 import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse;
+import ru.mephi.hbs.hotel.model.api.response.GetRecommendedRoomsApiResponse;
 import ru.mephi.hbs.hotel.model.api.response.GetRoomStatisticsApiResponse;
 import ru.mephi.hbs.hotel.service.CreateRoomService;
 import ru.mephi.hbs.hotel.service.DeleteRoomService;
@@ -54,8 +56,8 @@ public class RoomController {
 
     @GetMapping(GET_RECOMMENDED_ROOMS)
     @Operation(summary = "получение списка рекомендованных номеров на заданные даты")
-    public ResponseEntity<GetAvailableRoomsApiResponse> getRecommendedRooms(
-            @ModelAttribute @Valid GetAvailableRoomsApiRequest request
+    public ResponseEntity<GetRecommendedRoomsApiResponse> getRecommendedRooms(
+            @ModelAttribute @Valid GetRecommendedRoomsApiRequest request
     ) {
         return ResponseEntity.ok(getRecommendedRoomsService.getRecommendedRooms(request));
     }

@@ -4,7 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import ru.mephi.hbs.hotel.domainrule.UnreturnedRule;
+import ru.mephi.hbs.hotel.domainrule.StayDatesRule;
 import ru.mephi.hbs.hotel.exception.BusinessLogicException;
 import ru.mephi.hbs.hotel.model.domainrule.request.StayDatesRuleRequest;
 
@@ -19,7 +19,7 @@ class ValidateStayDatesRuleTest {
 
     private static final LocalDate START_DATE = LocalDate.of(2026, 12, 5);
 
-    private final UnreturnedRule<StayDatesRuleRequest> stayDatesRule = new ValidateStayDatesRule();
+    private final StayDatesRule stayDatesRule = new ValidateStayDatesRule();
 
     @Test
     @DisplayName("Правило принимает выезд на следующий день после заезда")
@@ -29,7 +29,7 @@ class ValidateStayDatesRuleTest {
                 .endDate(START_DATE.plusDays(1))
                 .build();
 
-        assertDoesNotThrow(() -> stayDatesRule.apply(request));
+        assertDoesNotThrow(() -> stayDatesRule.validate(request));
     }
 
     @ParameterizedTest
@@ -42,7 +42,7 @@ class ValidateStayDatesRuleTest {
                 .build();
 
         BusinessLogicException exception = assertThrows(BusinessLogicException.class,
-                () -> stayDatesRule.apply(request));
+                () -> stayDatesRule.validate(request));
 
         assertEquals(INVALID_STAY_DATES, exception.getErrorType());
     }

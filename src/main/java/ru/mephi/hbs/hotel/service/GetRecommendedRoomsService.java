@@ -5,16 +5,16 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.mephi.hbs.hotel.domainrule.UnreturnedRule;
+import ru.mephi.hbs.hotel.domainrule.StayDatesRule;
 import ru.mephi.hbs.hotel.mapper.ToApiMapper;
-import ru.mephi.hbs.hotel.model.api.request.GetAvailableRoomsApiRequest;
-import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse;
-import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse.AvailableRoomItemApiResponse;
+import ru.mephi.hbs.hotel.model.api.request.GetRecommendedRoomsApiRequest;
+import ru.mephi.hbs.hotel.model.api.response.GetRecommendedRoomsApiResponse;
+import ru.mephi.hbs.hotel.model.api.response.GetRecommendedRoomsApiResponse.RecommendedRoomItemApiResponse;
 import ru.mephi.hbs.hotel.model.domainrule.request.StayDatesRuleRequest;
-import ru.mephi.hbs.hotel.model.sql.request.GetAvailableRoomsSqlRequest;
-import ru.mephi.hbs.hotel.model.sql.request.RoomAvailabilityDatesSqlRequest;
-import ru.mephi.hbs.hotel.model.sql.response.GetAvailableRoomsSqlResponse;
-import ru.mephi.hbs.hotel.repository.GetRecommendedRoomsRepositorySlice;
+import ru.mephi.hbs.hotel.model.sql.request.GetRecommendedRoomsSqlRequest;
+import ru.mephi.hbs.hotel.model.sql.request.RecommendedRoomDatesSqlRequest;
+import ru.mephi.hbs.hotel.model.sql.response.GetRecommendedRoomsSqlResponse;
+import ru.mephi.hbs.hotel.repository.GetRecommendedRoomsRepository;
 
 import java.util.List;
 
@@ -30,15 +30,15 @@ public class GetRecommendedRoomsService {
     private static final int DEFAULT_PAGE = 0;
     private static final int DEFAULT_SIZE = 20;
 
-    GetRecommendedRoomsRepositorySlice getRecommendedRoomsRepository;
+    GetRecommendedRoomsRepository getRecommendedRoomsRepository;
 
-    ToApiMapper<GetAvailableRoomsSqlResponse, AvailableRoomItemApiResponse> availableRoomItemApiMapper;
+    ToApiMapper<GetRecommendedRoomsSqlResponse, RecommendedRoomItemApiResponse> recommendedRoomItemApiMapper;
 
-    UnreturnedRule<StayDatesRuleRequest> stayDatesRule;
+    StayDatesRule stayDatesRule;
 
     @Transactional(readOnly = true, isolation = REPEATABLE_READ)
-    public GetAvailableRoomsApiResponse getRecommendedRooms(@Nonnull GetAvailableRoomsApiRequest request) {
-        stayDatesRule.apply(StayDatesRuleRequest.builder()
+    public GetRecommendedRoomsApiResponse getRecommendedRooms(@Nonnull GetRecommendedRoomsApiRequest request) {
+        stayDatesRule.validate(StayDatesRuleRequest.builder()
                 .startDate(request.startDate())
                 .endDate(request.endDate())
                 .build()
@@ -47,25 +47,25 @@ public class GetRecommendedRoomsService {
         int page = requireNonNullElse(request.page(), DEFAULT_PAGE);
         int size = requireNonNullElse(request.size(), DEFAULT_SIZE);
 
-        RoomAvailabilityDatesSqlRequest dates = RoomAvailabilityDatesSqlRequest.builder()
+        RecommendedRoomDatesSqlRequest dates = RecommendedRoomDatesSqlRequest.builder()
                 .startDate(request.startDate())
                 .endDate(request.endDate())
                 .build();
 
-        List<AvailableRoomItemApiResponse> rooms = getRecommendedRoomsRepository
-                .getRecommendedRooms(GetAvailableRoomsSqlRequest.builder()
+        List<RecommendedRoomItemApiResponse> rooms = getRecommendedRoomsRepository
+                .getRecommendedRooms(GetRecommendedRoomsSqlRequest.builder()
                         .dates(dates)
                         .limit(size)
                         .offset((long) page * size)
                         .build()
                 )
                 .stream()
-                .map(availableRoomItemApiMapper::toApi)
+                .map(recommendedRoomItemApiMapper::toApi)
                 .toList();
 
-        long totalElements = getRecommendedRoomsRepository.countAvailableRooms(dates);
+        long totalElements = getRecommendedRoomsRepository.countRecommendedRooms(dates);
 
-        return GetAvailableRoomsApiResponse.builder()
+        return GetRecommendedRoomsApiResponse.builder()
                 .page(page)
                 .size(size)
                 .totalElements(totalElements)

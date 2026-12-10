@@ -6,7 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.mephi.hbs.hotel.domainrule.UnreturnedRule;
+import ru.mephi.hbs.hotel.domainrule.StayDatesRule;
 import ru.mephi.hbs.hotel.exception.BusinessLogicException;
 import ru.mephi.hbs.hotel.mapper.ToApiMapper;
 import ru.mephi.hbs.hotel.model.api.request.GetAvailableRoomsApiRequest;
@@ -49,7 +49,7 @@ class GetAvailableRoomsServiceTest {
     ToApiMapper<GetAvailableRoomsSqlResponse, AvailableRoomItemApiResponse> availableRoomItemApiMapper;
 
     @Mock
-    UnreturnedRule<StayDatesRuleRequest> stayDatesRule;
+    StayDatesRule stayDatesRule;
 
     @InjectMocks
     GetAvailableRoomsService getAvailableRoomsService;
@@ -130,7 +130,7 @@ class GetAvailableRoomsServiceTest {
                 .startDate(START_DATE)
                 .endDate(START_DATE)
                 .build();
-        doThrow(BusinessLogicException.of(INVALID_STAY_DATES)).when(stayDatesRule).apply(ruleRequest);
+        doThrow(BusinessLogicException.of(INVALID_STAY_DATES)).when(stayDatesRule).validate(ruleRequest);
 
         BusinessLogicException exception = assertThrows(BusinessLogicException.class,
                 () -> getAvailableRoomsService.getAvailableRooms(request));
