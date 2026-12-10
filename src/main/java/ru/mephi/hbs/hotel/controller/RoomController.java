@@ -23,6 +23,7 @@ import ru.mephi.hbs.hotel.model.api.response.GetRoomStatisticsApiResponse;
 import ru.mephi.hbs.hotel.service.CreateRoomService;
 import ru.mephi.hbs.hotel.service.DeleteRoomService;
 import ru.mephi.hbs.hotel.service.GetAvailableRoomsService;
+import ru.mephi.hbs.hotel.service.GetRecommendedRoomsService;
 import ru.mephi.hbs.hotel.service.GetRoomStatisticsService;
 
 import static lombok.AccessLevel.PRIVATE;
@@ -40,6 +41,7 @@ public class RoomController {
     CreateRoomService createRoomService;
     DeleteRoomService deleteRoomService;
     GetAvailableRoomsService getAvailableRoomsService;
+    GetRecommendedRoomsService getRecommendedRoomsService;
     GetRoomStatisticsService getRoomStatisticsService;
 
     @GetMapping(BASE)
@@ -55,7 +57,7 @@ public class RoomController {
     public ResponseEntity<GetAvailableRoomsApiResponse> getRecommendedRooms(
             @ModelAttribute @Valid GetAvailableRoomsApiRequest request
     ) {
-        return ResponseEntity.ok(getAvailableRoomsService.getRecommendedRooms(request));
+        return ResponseEntity.ok(getRecommendedRoomsService.getRecommendedRooms(request));
     }
 
     @Admin

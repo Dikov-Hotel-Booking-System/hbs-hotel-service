@@ -18,7 +18,7 @@ getRecommendedRooms
 sequenceDiagram
     actor User as Пользователь
     participant API as RoomController
-    participant Service as GetAvailableRoomsService
+    participant Service as GetRecommendedRoomsService
     participant DB as PostgreSQL
     User ->> API: GET /api/rooms/recommend
     API ->> Service: getRecommendedRooms(request)
@@ -35,7 +35,7 @@ sequenceDiagram
 ## 🧠 Алгоритм
 
 1. Hotel Service проверяет JWT, роль `USER`, даты и параметры страницы. Если дата выезда совпадает с датой заезда или предшествует ей, ответ содержит `400 Bad Request` и код `1012`.
-2. Сервис подставляет `page = 0` и `size = 20` по умолчанию и задаёт `sort_by_times_booked = true`. Репозиторий отбирает доступные номера без пересекающихся активных резервов. Перед пагинацией PostgreSQL сортирует результат по возрастанию `times_booked`, а при равенстве — по идентификатору.
+2. Сервис подставляет `page = 0` и `size = 20` по умолчанию. Репозиторий передаёт `sort_by_times_booked = true` и отбирает доступные номера без пересекающихся активных резервов. Перед пагинацией PostgreSQL сортирует результат по возрастанию `times_booked`, а при равенстве — по идентификатору.
 
    ```sql
    select r.id,       -- not null
