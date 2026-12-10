@@ -6,6 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import ru.mephi.hbs.hotel.domainrule.StayDatesRule;
 import ru.mephi.hbs.hotel.exception.BusinessLogicException;
 import ru.mephi.hbs.hotel.mapper.ToApiMapper;
 import ru.mephi.hbs.hotel.model.api.request.GetAvailableRoomsApiRequest;
@@ -21,6 +22,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static ru.mephi.hbs.hotel.exception.BusinessErrorType.INVALID_STAY_DATES;
@@ -37,6 +39,9 @@ class GetRecommendedRoomsServiceTest {
 
     @Mock
     ToApiMapper<GetAvailableRoomsSqlResponse, AvailableRoomItemApiResponse> availableRoomItemApiMapper;
+
+    @Mock
+    StayDatesRule stayDatesRule;
 
     @InjectMocks
     GetRecommendedRoomsService getRecommendedRoomsService;
@@ -67,12 +72,13 @@ class GetRecommendedRoomsServiceTest {
     }
 
     @Test
-    @DisplayName("Метод рекомендаций отклоняет одинаковые даты заезда и выезда")
-    void rejectsRecommendationsWithInvalidDates() {
+    @DisplayName("При ошибке правила дат метод не запрашивает рекомендации")
+    void rejectsInvalidStayDatesBeforeQuery() {
         GetAvailableRoomsApiRequest request = GetAvailableRoomsApiRequest.builder()
                 .startDate(START_DATE)
                 .endDate(START_DATE)
                 .build();
+        doThrow(BusinessLogicException.of(INVALID_STAY_DATES)).when(stayDatesRule).validate(START_DATE, START_DATE);
 
         BusinessLogicException exception = assertThrows(BusinessLogicException.class,
                 () -> getRecommendedRoomsService.getRecommendedRooms(request));

@@ -20,7 +20,8 @@ import static ru.mephi.hbs.hotel.enums.QueryPath.GET_AVAILABLE_ROOMS;
 @Repository
 @RequiredArgsConstructor
 @FieldDefaults(level = PRIVATE, makeFinal = true)
-public class GetAvailableRoomsJdbcRepository implements GetAvailableRoomsRepository, GetRecommendedRoomsRepositorySlice {
+public class GetAvailableRoomsJdbcRepository implements GetAvailableRoomsRepository,
+        GetRecommendedRoomsRepositorySlice {
 
     JdbcClient jdbcClient;
 

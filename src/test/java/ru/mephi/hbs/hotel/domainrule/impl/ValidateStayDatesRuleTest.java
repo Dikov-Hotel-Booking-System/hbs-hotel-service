@@ -1,0 +1,41 @@
+package ru.mephi.hbs.hotel.domainrule.impl;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import ru.mephi.hbs.hotel.domainrule.StayDatesRule;
+import ru.mephi.hbs.hotel.exception.BusinessLogicException;
+
+import java.time.LocalDate;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static ru.mephi.hbs.hotel.exception.BusinessErrorType.INVALID_STAY_DATES;
+
+class ValidateStayDatesRuleTest {
+
+    private static final LocalDate START_DATE = LocalDate.of(2026, 12, 5);
+
+    private final StayDatesRule stayDatesRule = new ValidateStayDatesRule();
+
+    @Test
+    @DisplayName("Правило принимает выезд на следующий день после заезда")
+    void acceptsCheckoutAfterCheckin() {
+        assertDoesNotThrow(() -> stayDatesRule.validate(START_DATE, START_DATE.plusDays(1)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    @DisplayName("Правило отклоняет выезд в день заезда или раньше")
+    void rejectsCheckoutOnOrBeforeCheckin(int checkoutOffset) {
+        LocalDate endDate = START_DATE.plusDays(checkoutOffset);
+
+        BusinessLogicException exception = assertThrows(BusinessLogicException.class,
+                () -> stayDatesRule.validate(START_DATE, endDate));
+
+        assertEquals(INVALID_STAY_DATES, exception.getErrorType());
+    }
+
+}
