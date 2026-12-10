@@ -56,6 +56,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
                         PathPatternRequestMatcher.withDefaults().matcher(POST, BASE),
                         PathPatternRequestMatcher.withDefaults().matcher(POST, RoomController.BASE),
+                        PathPatternRequestMatcher.withDefaults().matcher(DELETE, BASE),
                         PathPatternRequestMatcher.withDefaults().matcher(DELETE, RoomController.BASE)
                 ))
                 .authorizeHttpRequests(authorize -> authorize
@@ -78,7 +79,11 @@ public class SecurityConfig {
                                 RoomController.BASE
                         )
                         .authenticated()
-                        .requestMatchers(DELETE, RoomController.BASE)
+                        .requestMatchers(
+                                DELETE,
+                                BASE,
+                                RoomController.BASE
+                        )
                         .authenticated()
                         .anyRequest().denyAll()
                 )
