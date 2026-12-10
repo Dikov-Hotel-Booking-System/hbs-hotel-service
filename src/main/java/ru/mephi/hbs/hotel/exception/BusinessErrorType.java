@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.http.HttpStatus;
 
 import static lombok.AccessLevel.PRIVATE;
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
@@ -20,6 +21,7 @@ public enum BusinessErrorType {
     ROOM_NOT_FOUND(1009, NOT_FOUND, "номер не найден"),
     ROOM_HAS_RESERVATIONS(1010, CONFLICT, "нельзя удалить номер с резервами"),
     HOTEL_HAS_ROOMS(1011, CONFLICT, "нельзя удалить отель с номерами"),
+    INVALID_STAY_DATES(1012, BAD_REQUEST, "дата выезда должна быть позже даты заезда"),
     ;
 
     int code;
