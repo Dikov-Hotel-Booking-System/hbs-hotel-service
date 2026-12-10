@@ -134,6 +134,40 @@ paths:
               example:
                 error_code: 1001
                 message: отель с таким адресом уже существует
+    delete:
+      tags:
+      - hotel-controller
+      summary: удаление отеля
+      operationId: deleteHotel
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: отель не найден
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1003
+                message: отель не найден
+        "409":
+          description: нельзя удалить отель с номерами
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1011
+                message: нельзя удалить отель с номерами
 components:
   schemas:
     CreateRoomApiRequest:

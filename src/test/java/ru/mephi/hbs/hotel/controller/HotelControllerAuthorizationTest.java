@@ -10,6 +10,7 @@ import org.springframework.security.authorization.method.AuthorizationManagerBef
 import org.springframework.security.core.context.SecurityContextHolder;
 import ru.mephi.hbs.hotel.model.api.request.CreateHotelApiRequest;
 import ru.mephi.hbs.hotel.service.CreateHotelService;
+import ru.mephi.hbs.hotel.service.DeleteHotelService;
 import ru.mephi.hbs.hotel.service.GetHotelsService;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,7 +28,11 @@ class HotelControllerAuthorizationTest {
     @DisplayName("Вызов метода создания отеля требует роли администратора")
     void createHotel_withUserRole_shouldDenyAccessBeforeCallingService() {
         CreateHotelService createHotelService = mock(CreateHotelService.class);
-        HotelController target = new HotelController(mock(GetHotelsService.class), createHotelService);
+        HotelController target = new HotelController(
+                mock(GetHotelsService.class),
+                createHotelService,
+                mock(DeleteHotelService.class)
+        );
         ProxyFactory proxyFactory = new ProxyFactory(target);
         proxyFactory.addAdvisor(AuthorizationManagerBeforeMethodInterceptor.preAuthorize());
         HotelController controller = (HotelController) proxyFactory.getProxy();

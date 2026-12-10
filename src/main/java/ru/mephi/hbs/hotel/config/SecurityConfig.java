@@ -18,6 +18,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import ru.mephi.hbs.hotel.controller.HotelController;
 import ru.mephi.hbs.hotel.controller.RoomController;
 
 import java.io.IOException;
@@ -35,7 +36,6 @@ import static ru.mephi.hbs.hotel.config.OpenApiConfig.SWAGGER_UI_HTML;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS_ALL;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS_YAML;
-import static ru.mephi.hbs.hotel.controller.HotelController.BASE;
 
 @Configuration
 @EnableMethodSecurity
@@ -54,8 +54,9 @@ public class SecurityConfig {
                         .sessionCreationPolicy(STATELESS)
                 )
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
-                        PathPatternRequestMatcher.withDefaults().matcher(POST, BASE),
+                        PathPatternRequestMatcher.withDefaults().matcher(POST, HotelController.BASE),
                         PathPatternRequestMatcher.withDefaults().matcher(POST, RoomController.BASE),
+                        PathPatternRequestMatcher.withDefaults().matcher(DELETE, HotelController.BASE),
                         PathPatternRequestMatcher.withDefaults().matcher(DELETE, RoomController.BASE)
                 ))
                 .authorizeHttpRequests(authorize -> authorize
@@ -70,15 +71,19 @@ public class SecurityConfig {
                                 SWAGGER_UI_ALL
                         )
                         .permitAll()
-                        .requestMatchers(GET, BASE)
+                        .requestMatchers(GET, HotelController.BASE)
                         .hasRole("USER")
                         .requestMatchers(
                                 POST,
-                                BASE,
+                                HotelController.BASE,
                                 RoomController.BASE
                         )
                         .authenticated()
-                        .requestMatchers(DELETE, RoomController.BASE)
+                        .requestMatchers(
+                                DELETE,
+                                HotelController.BASE,
+                                RoomController.BASE
+                        )
                         .authenticated()
                         .anyRequest().denyAll()
                 )
