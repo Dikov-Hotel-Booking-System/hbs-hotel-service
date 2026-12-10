@@ -127,6 +127,40 @@ paths:
               example:
                 error_code: 1010
                 message: нельзя удалить номер с резервами
+  /api/rooms/{id}/release:
+    post:
+      tags:
+      - room-controller
+      summary: освобождение резерва номера
+      operationId: releaseRoom
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReleaseRoomApiRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: дата выезда должна быть позже даты заезда
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1012
+                message: дата выезда должна быть позже даты заезда
+      security:
+      - internalBasicAuth: []
   /api/hotels:
     get:
       tags:
@@ -327,6 +361,23 @@ components:
       - hotel_id
       - id
       - number
+    ReleaseRoomApiRequest:
+      type: object
+      properties:
+        booking_id:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+      required:
+      - booking_id
+      - end_date
+      - start_date
     CreateHotelApiRequest:
       type: object
       properties:
@@ -534,3 +585,6 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+    internalBasicAuth:
+      type: http
+      scheme: basic
