@@ -9,8 +9,11 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import ru.mephi.hbs.hotel.model.api.response.ErrorApiResponse;
 import ru.mephi.hbs.hotel.model.api.response.ValidationErrorApiResponse;
 
@@ -47,9 +50,43 @@ public class GlobalExceptionHandler {
         return buildValidationErrorResponse(fieldErrors);
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ValidationErrorApiResponse> handleHttpMessageNotReadableException() {
+    @ExceptionHandler({HttpMessageNotReadableException.class, MissingServletRequestParameterException.class})
+    public ResponseEntity<ValidationErrorApiResponse> handleInvalidRequestException() {
         return buildValidationErrorResponse(List.of());
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<?> handleHandlerMethodValidationException(
+            @Nonnull HandlerMethodValidationException exception
+    ) {
+        if (exception.isForReturnValue()) {
+            return handleException(exception);
+        }
+
+        List<ValidationErrorApiResponse.FieldErrorItemApiResponse> fieldErrors = exception
+                .getParameterValidationResults()
+                .stream()
+                .flatMap(result -> result.getResolvableErrors().stream()
+                        .map(error -> ValidationErrorApiResponse.FieldErrorItemApiResponse.builder()
+                                .field(result.getMethodParameter().getParameterName())
+                                .message(error.getDefaultMessage())
+                                .build()
+                        )
+                )
+                .toList();
+        return buildValidationErrorResponse(fieldErrors);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ValidationErrorApiResponse> handleMethodArgumentTypeMismatchException(
+            @Nonnull MethodArgumentTypeMismatchException exception
+    ) {
+        ValidationErrorApiResponse.FieldErrorItemApiResponse fieldError =
+                ValidationErrorApiResponse.FieldErrorItemApiResponse.builder()
+                        .field(toSnakeCase(exception.getName()))
+                        .message("недопустимое значение")
+                        .build();
+        return buildValidationErrorResponse(List.of(fieldError));
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)

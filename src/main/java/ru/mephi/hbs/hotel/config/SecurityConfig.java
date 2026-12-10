@@ -26,6 +26,7 @@ import java.security.interfaces.RSAPublicKey;
 import java.time.Instant;
 
 import static jakarta.servlet.DispatcherType.ERROR;
+import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
@@ -54,7 +55,8 @@ public class SecurityConfig {
                 )
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
                         PathPatternRequestMatcher.withDefaults().matcher(POST, BASE),
-                        PathPatternRequestMatcher.withDefaults().matcher(POST, RoomController.BASE)
+                        PathPatternRequestMatcher.withDefaults().matcher(POST, RoomController.BASE),
+                        PathPatternRequestMatcher.withDefaults().matcher(DELETE, RoomController.BASE)
                 ))
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(ERROR)
@@ -75,6 +77,8 @@ public class SecurityConfig {
                                 BASE,
                                 RoomController.BASE
                         )
+                        .authenticated()
+                        .requestMatchers(DELETE, RoomController.BASE)
                         .authenticated()
                         .anyRequest().denyAll()
                 )

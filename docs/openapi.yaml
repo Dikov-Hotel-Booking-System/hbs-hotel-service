@@ -44,6 +44,40 @@ paths:
               example:
                 error_code: 1004
                 message: номер с таким обозначением уже есть в отеле
+    delete:
+      tags:
+      - room-controller
+      summary: удаление номера
+      operationId: deleteRoom
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: номер не найден
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1009
+                message: номер не найден
+        "409":
+          description: нельзя удалить номер с резервами
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1010
+                message: нельзя удалить номер с резервами
   /api/hotels:
     get:
       tags:
