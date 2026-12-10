@@ -6,12 +6,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.mephi.hbs.hotel.domainrule.StayDatesRule;
+import ru.mephi.hbs.hotel.domainrule.UnreturnedRule;
 import ru.mephi.hbs.hotel.exception.BusinessLogicException;
 import ru.mephi.hbs.hotel.mapper.ToApiMapper;
 import ru.mephi.hbs.hotel.model.api.request.GetAvailableRoomsApiRequest;
 import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse;
 import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse.AvailableRoomItemApiResponse;
+import ru.mephi.hbs.hotel.model.domainrule.request.StayDatesRuleRequest;
 import ru.mephi.hbs.hotel.model.sql.request.GetAvailableRoomsSqlRequest;
 import ru.mephi.hbs.hotel.model.sql.request.RoomAvailabilityDatesSqlRequest;
 import ru.mephi.hbs.hotel.model.sql.response.GetAvailableRoomsSqlResponse;
@@ -48,7 +49,7 @@ class GetAvailableRoomsServiceTest {
     ToApiMapper<GetAvailableRoomsSqlResponse, AvailableRoomItemApiResponse> availableRoomItemApiMapper;
 
     @Mock
-    StayDatesRule stayDatesRule;
+    UnreturnedRule<StayDatesRuleRequest> stayDatesRule;
 
     @InjectMocks
     GetAvailableRoomsService getAvailableRoomsService;
@@ -125,7 +126,11 @@ class GetAvailableRoomsServiceTest {
                 .startDate(START_DATE)
                 .endDate(START_DATE)
                 .build();
-        doThrow(BusinessLogicException.of(INVALID_STAY_DATES)).when(stayDatesRule).validate(START_DATE, START_DATE);
+        StayDatesRuleRequest ruleRequest = StayDatesRuleRequest.builder()
+                .startDate(START_DATE)
+                .endDate(START_DATE)
+                .build();
+        doThrow(BusinessLogicException.of(INVALID_STAY_DATES)).when(stayDatesRule).apply(ruleRequest);
 
         BusinessLogicException exception = assertThrows(BusinessLogicException.class,
                 () -> getAvailableRoomsService.getAvailableRooms(request));

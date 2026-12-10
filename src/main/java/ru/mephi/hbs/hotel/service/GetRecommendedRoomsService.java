@@ -5,11 +5,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.mephi.hbs.hotel.domainrule.StayDatesRule;
+import ru.mephi.hbs.hotel.domainrule.UnreturnedRule;
 import ru.mephi.hbs.hotel.mapper.ToApiMapper;
 import ru.mephi.hbs.hotel.model.api.request.GetAvailableRoomsApiRequest;
 import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse;
 import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse.AvailableRoomItemApiResponse;
+import ru.mephi.hbs.hotel.model.domainrule.request.StayDatesRuleRequest;
 import ru.mephi.hbs.hotel.model.sql.request.GetAvailableRoomsSqlRequest;
 import ru.mephi.hbs.hotel.model.sql.request.RoomAvailabilityDatesSqlRequest;
 import ru.mephi.hbs.hotel.model.sql.response.GetAvailableRoomsSqlResponse;
@@ -33,11 +34,15 @@ public class GetRecommendedRoomsService {
 
     ToApiMapper<GetAvailableRoomsSqlResponse, AvailableRoomItemApiResponse> availableRoomItemApiMapper;
 
-    StayDatesRule stayDatesRule;
+    UnreturnedRule<StayDatesRuleRequest> stayDatesRule;
 
     @Transactional(readOnly = true, isolation = REPEATABLE_READ)
     public GetAvailableRoomsApiResponse getRecommendedRooms(@Nonnull GetAvailableRoomsApiRequest request) {
-        stayDatesRule.validate(request.startDate(), request.endDate());
+        stayDatesRule.apply(StayDatesRuleRequest.builder()
+                .startDate(request.startDate())
+                .endDate(request.endDate())
+                .build()
+        );
 
         int page = requireNonNullElse(request.page(), DEFAULT_PAGE);
         int size = requireNonNullElse(request.size(), DEFAULT_SIZE);
