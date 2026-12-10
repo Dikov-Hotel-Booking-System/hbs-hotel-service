@@ -5,3 +5,4 @@
 - [Удаление отеля](delete_hotel.md)
 - [Добавление номера](create_room.md)
 - [Удаление номера](delete_room.md)
+- [Статистика загруженности номеров](get_room_statistics.md)
