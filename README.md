@@ -42,6 +42,7 @@
    | `<db_url>` | JDBC-адрес базы PostgreSQL, например `jdbc:postgresql://localhost:5432/hbs_hotel` |
    | `<db_username>` | Имя пользователя PostgreSQL с доступом к базе |
    | `<db_password>` | Пароль этого пользователя PostgreSQL |
+   | `<interservice_password>` | Случайный пароль, например 64 шестнадцатеричных символа. Указать тот же пароль в конфиге Booking Service |
 
    ```yaml
    spring:
@@ -49,6 +50,9 @@
        url: "<db_url>"
        username: "<db_username>"
        password: "<db_password>"
+   hbs:
+     interservice:
+       password: "<interservice_password>"
    ```
 
 3. Для проверки выданных JWT сохранить публичный ключ сервиса, который подписывает токены, в `config/jwt-public.pem`. Если файла ещё нет, команда запуска создаст локальный публичный ключ RSA.

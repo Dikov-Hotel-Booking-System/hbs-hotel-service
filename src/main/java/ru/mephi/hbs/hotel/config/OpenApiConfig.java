@@ -23,18 +23,25 @@ public class OpenApiConfig {
     static final String SWAGGER_UI_ALL = SWAGGER_UI + ALL;
 
     private static final String BEARER_AUTH = "bearerAuth";
+    public static final String INTERNAL_BASIC_AUTH = "internalBasicAuth";
 
     @Bean
     OpenAPI hotelOpenApi() {
-        SecurityScheme securityScheme = new SecurityScheme()
+        SecurityScheme bearerAuth = new SecurityScheme()
                 .type(SecurityScheme.Type.HTTP)
                 .scheme("bearer")
                 .bearerFormat("JWT");
+        SecurityScheme internalBasicAuth = new SecurityScheme()
+                .type(SecurityScheme.Type.HTTP)
+                .scheme("basic");
 
         return new OpenAPI()
                 .info(new Info().title("Сервис отелей").version("v0"))
                 .addServersItem(new Server().url("/"))
-                .components(new Components().addSecuritySchemes(BEARER_AUTH, securityScheme))
+                .components(new Components()
+                        .addSecuritySchemes(BEARER_AUTH, bearerAuth)
+                        .addSecuritySchemes(INTERNAL_BASIC_AUTH, internalBasicAuth)
+                )
                 .addSecurityItem(new SecurityRequirement().addList(BEARER_AUTH));
     }
 
