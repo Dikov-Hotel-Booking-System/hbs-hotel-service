@@ -18,6 +18,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import ru.mephi.hbs.hotel.controller.RoomController;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -34,7 +35,6 @@ import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS_ALL;
 import static ru.mephi.hbs.hotel.config.OpenApiConfig.V3_API_DOCS_YAML;
 import static ru.mephi.hbs.hotel.controller.HotelController.BASE;
-import static ru.mephi.hbs.hotel.controller.RoomController.CREATE_ROOM;
 
 @Configuration
 @EnableMethodSecurity
@@ -54,7 +54,7 @@ public class SecurityConfig {
                 )
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
                         PathPatternRequestMatcher.withDefaults().matcher(POST, BASE),
-                        PathPatternRequestMatcher.withDefaults().matcher(POST, CREATE_ROOM)
+                        PathPatternRequestMatcher.withDefaults().matcher(POST, RoomController.BASE)
                 ))
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(ERROR)
@@ -73,7 +73,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 POST,
                                 BASE,
-                                CREATE_ROOM
+                                RoomController.BASE
                         )
                         .authenticated()
                         .anyRequest().denyAll()

@@ -21,12 +21,12 @@ import static org.springframework.http.HttpStatus.CREATED;
 @FieldDefaults(level = PRIVATE, makeFinal = true)
 public class RoomController {
 
-    public static final String CREATE_ROOM = "/api/rooms";
+    public static final String BASE = "/api/rooms";
 
     CreateRoomService createRoomService;
 
     @Admin
-    @PostMapping(CREATE_ROOM)
+    @PostMapping(BASE)
     @Operation(summary = "добавление номера в отель")
     public ResponseEntity<CreateRoomApiResponse> createRoom(@RequestBody @Valid CreateRoomApiRequest request) {
         return ResponseEntity.status(CREATED).body(createRoomService.createRoom(request));
