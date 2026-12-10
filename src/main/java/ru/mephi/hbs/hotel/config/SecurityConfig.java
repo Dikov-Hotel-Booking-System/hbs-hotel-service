@@ -71,7 +71,11 @@ public class SecurityConfig {
                                 SWAGGER_UI_ALL
                         )
                         .permitAll()
-                        .requestMatchers(GET, HotelController.BASE)
+                        .requestMatchers(
+                                GET,
+                                HotelController.BASE,
+                                RoomController.BASE
+                        )
                         .hasRole("USER")
                         .requestMatchers(GET, RoomController.GET_ROOM_STATISTICS)
                         .authenticated()

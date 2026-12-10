@@ -15,11 +15,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ru.mephi.hbs.hotel.annotation.Admin;
 import ru.mephi.hbs.hotel.model.api.request.CreateRoomApiRequest;
+import ru.mephi.hbs.hotel.model.api.request.GetAvailableRoomsApiRequest;
 import ru.mephi.hbs.hotel.model.api.request.GetRoomStatisticsApiRequest;
 import ru.mephi.hbs.hotel.model.api.response.CreateRoomApiResponse;
+import ru.mephi.hbs.hotel.model.api.response.GetAvailableRoomsApiResponse;
 import ru.mephi.hbs.hotel.model.api.response.GetRoomStatisticsApiResponse;
 import ru.mephi.hbs.hotel.service.CreateRoomService;
 import ru.mephi.hbs.hotel.service.DeleteRoomService;
+import ru.mephi.hbs.hotel.service.GetAvailableRoomsService;
 import ru.mephi.hbs.hotel.service.GetRoomStatisticsService;
 
 import static lombok.AccessLevel.PRIVATE;
@@ -35,7 +38,16 @@ public class RoomController {
 
     CreateRoomService createRoomService;
     DeleteRoomService deleteRoomService;
+    GetAvailableRoomsService getAvailableRoomsService;
     GetRoomStatisticsService getRoomStatisticsService;
+
+    @GetMapping(BASE)
+    @Operation(summary = "получение списка свободных номеров на заданные даты")
+    public ResponseEntity<GetAvailableRoomsApiResponse> getAvailableRooms(
+            @ModelAttribute @Valid GetAvailableRoomsApiRequest request
+    ) {
+        return ResponseEntity.ok(getAvailableRoomsService.getAvailableRooms(request));
+    }
 
     @Admin
     @PostMapping(BASE)

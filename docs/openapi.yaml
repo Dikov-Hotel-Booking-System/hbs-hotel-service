@@ -8,6 +8,55 @@ security:
 - bearerAuth: []
 paths:
   /api/rooms:
+    get:
+      tags:
+      - room-controller
+      summary: получение списка свободных номеров на заданные даты
+      operationId: getAvailableRooms
+      parameters:
+      - name: start_date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: end_date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetAvailableRoomsApiResponse"
+        "400":
+          description: дата выезда должна быть позже даты заезда
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1012
+                message: дата выезда должна быть позже даты заезда
     post:
       tags:
       - room-controller
@@ -256,6 +305,46 @@ components:
       - address
       - id
       - name
+    AvailableRoomItemApiResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        hotel_id:
+          type: integer
+          format: int64
+        number:
+          type: string
+      required:
+      - hotel_id
+      - id
+      - number
+    GetAvailableRoomsApiResponse:
+      type: object
+      properties:
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total_elements:
+          type: integer
+          format: int64
+        total_pages:
+          type: integer
+          format: int64
+        rooms:
+          type: array
+          items:
+            $ref: "#/components/schemas/AvailableRoomItemApiResponse"
+      required:
+      - page
+      - rooms
+      - size
+      - total_elements
+      - total_pages
     GetRoomStatisticsApiResponse:
       type: object
       properties:
