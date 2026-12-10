@@ -17,6 +17,8 @@ public enum QueryPath {
     CREATE_HOTEL("queries/create_hotel/create_hotel.sql"),
     LOCK_HOTEL("queries/create_room/lock_hotel.sql"),
     CREATE_ROOM("queries/create_room/create_room.sql"),
+    LOCK_ROOM_FOR_DELETE("queries/delete_room/lock_room.sql"),
+    DELETE_ROOM("queries/delete_room/delete_room.sql"),
     ;
 
     @Nonnull

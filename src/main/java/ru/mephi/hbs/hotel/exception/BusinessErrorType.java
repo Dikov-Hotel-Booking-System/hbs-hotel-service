@@ -17,6 +17,8 @@ public enum BusinessErrorType {
     HOTEL_ADDRESS_ALREADY_EXISTS(1001, CONFLICT, "отель с таким адресом уже существует"),
     HOTEL_NOT_FOUND(1003, NOT_FOUND, "отель не найден"),
     ROOM_NUMBER_ALREADY_EXISTS(1004, CONFLICT, "номер с таким обозначением уже есть в отеле"),
+    ROOM_NOT_FOUND(1009, NOT_FOUND, "номер не найден"),
+    ROOM_HAS_RESERVATIONS(1010, CONFLICT, "нельзя удалить номер с резервами"),
     ;
 
     int code;
